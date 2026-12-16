@@ -3,64 +3,63 @@
 :root {
   color-scheme: light dark;
 
-  /* Adaptive tokens using light-dark() with explicit data-theme support */
-  --bg-app: #f6f7fb;
+  --bg-app: #f7f8f9;
   --bg-surface: #ffffff;
-  --bg-surface-muted: #f0f2f8;
+  --bg-surface-muted: #f1f2f4;
   --bg-surface-elevated: #ffffff;
-  --border-subtle: #e2e6ef;
-  --border-strong: #c8d0e0;
-  --text-primary: #111827;
-  --text-secondary: #4b5563;
-  --text-muted: #6b7280;
-  --brand: #4f46e5;
-  --brand-hover: #4338ca;
-  --brand-soft: #eef2ff;
-  --brand-soft-text: #3730a3;
-  --scrollbar-track: #eef0f6;
-  --scrollbar-thumb: #b4bcd0;
-  --backdrop-color: rgba(15, 23, 42, 0.55);
+  --border-subtle: #e2e4e9;
+  --border-strong: #c7ccd6;
+  --text-primary: #172b4d;
+  --text-secondary: #44546f;
+  --text-muted: #626f86;
+  --brand: #0c66e4;
+  --brand-hover: #0055cc;
+  --brand-soft: #e9f2ff;
+  --brand-soft-text: #0055cc;
+  --scrollbar-track: #f1f2f4;
+  --scrollbar-thumb: #c1c7d0;
+  --backdrop-color: rgba(9, 30, 66, 0.54);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg-app: #0b0e14;
-    --bg-surface: #131822;
-    --bg-surface-muted: #1b2230;
-    --bg-surface-elevated: #171e2b;
-    --border-subtle: #252f42;
-    --border-strong: #37445e;
-    --text-primary: #f3f4f6;
-    --text-secondary: #cbd5e1;
-    --text-muted: #94a3b8;
-    --brand: #6366f1;
-    --brand-hover: #818cf8;
-    --brand-soft: rgba(99, 102, 241, 0.16);
-    --brand-soft-text: #c7d2fe;
-    --scrollbar-track: #131822;
-    --scrollbar-thumb: #3b4760;
-    --backdrop-color: rgba(2, 6, 23, 0.72);
+    --bg-app: #0d0f12;
+    --bg-surface: #14171c;
+    --bg-surface-muted: #1b1f26;
+    --bg-surface-elevated: #1a1e25;
+    --border-subtle: #272c36;
+    --border-strong: #383f4d;
+    --text-primary: #eceef2;
+    --text-secondary: #b6bec9;
+    --text-muted: #858e9b;
+    --brand: #3b82f6;
+    --brand-hover: #60a5fa;
+    --brand-soft: rgba(59, 130, 246, 0.14);
+    --brand-soft-text: #93c5fd;
+    --scrollbar-track: #14171c;
+    --scrollbar-thumb: #323846;
+    --backdrop-color: rgba(0, 0, 0, 0.7);
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg-app: #0b0e14;
-  --bg-surface: #131822;
-  --bg-surface-muted: #1b2230;
-  --bg-surface-elevated: #171e2b;
-  --border-subtle: #252f42;
-  --border-strong: #37445e;
-  --text-primary: #f3f4f6;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --brand: #6366f1;
-  --brand-hover: #818cf8;
-  --brand-soft: rgba(99, 102, 241, 0.16);
-  --brand-soft-text: #c7d2fe;
-  --scrollbar-track: #131822;
-  --scrollbar-thumb: #3b4760;
-  --backdrop-color: rgba(2, 6, 23, 0.72);
+  --bg-app: #0d0f12;
+  --bg-surface: #14171c;
+  --bg-surface-muted: #1b1f26;
+  --bg-surface-elevated: #1a1e25;
+  --border-subtle: #272c36;
+  --border-strong: #383f4d;
+  --text-primary: #eceef2;
+  --text-secondary: #b6bec9;
+  --text-muted: #858e9b;
+  --brand: #3b82f6;
+  --brand-hover: #60a5fa;
+  --brand-soft: rgba(59, 130, 246, 0.14);
+  --brand-soft-text: #93c5fd;
+  --scrollbar-track: #14171c;
+  --scrollbar-thumb: #323846;
+  --backdrop-color: rgba(0, 0, 0, 0.7);
 }
 
 :root[data-theme="light"] {
@@ -69,22 +68,22 @@
 
 @supports (color: light-dark(white, black)) {
   :root {
-    --bg-app: light-dark(#f6f7fb, #0b0e14);
-    --bg-surface: light-dark(#ffffff, #131822);
-    --bg-surface-muted: light-dark(#f0f2f8, #1b2230);
-    --bg-surface-elevated: light-dark(#ffffff, #171e2b);
-    --border-subtle: light-dark(#e2e6ef, #252f42);
-    --border-strong: light-dark(#c8d0e0, #37445e);
-    --text-primary: light-dark(#111827, #f3f4f6);
-    --text-secondary: light-dark(#4b5563, #cbd5e1);
-    --text-muted: light-dark(#6b7280, #94a3b8);
-    --brand: light-dark(#4f46e5, #6366f1);
-    --brand-hover: light-dark(#4338ca, #818cf8);
-    --brand-soft: light-dark(#eef2ff, rgba(99, 102, 241, 0.16));
-    --brand-soft-text: light-dark(#3730a3, #c7d2fe);
-    --scrollbar-track: light-dark(#eef0f6, #131822);
-    --scrollbar-thumb: light-dark(#b4bcd0, #3b4760);
-    --backdrop-color: light-dark(rgba(15, 23, 42, 0.55), rgba(2, 6, 23, 0.72));
+    --bg-app: light-dark(#f7f8f9, #0d0f12);
+    --bg-surface: light-dark(#ffffff, #14171c);
+    --bg-surface-muted: light-dark(#f1f2f4, #1b1f26);
+    --bg-surface-elevated: light-dark(#ffffff, #1a1e25);
+    --border-subtle: light-dark(#e2e4e9, #272c36);
+    --border-strong: light-dark(#c7ccd6, #383f4d);
+    --text-primary: light-dark(#172b4d, #eceef2);
+    --text-secondary: light-dark(#44546f, #b6bec9);
+    --text-muted: light-dark(#626f86, #858e9b);
+    --brand: light-dark(#0c66e4, #3b82f6);
+    --brand-hover: light-dark(#0055cc, #60a5fa);
+    --brand-soft: light-dark(#e9f2ff, rgba(59, 130, 246, 0.14));
+    --brand-soft-text: light-dark(#0055cc, #93c5fd);
+    --scrollbar-track: light-dark(#f1f2f4, #14171c);
+    --scrollbar-thumb: light-dark(#c1c7d0, #323846);
+    --backdrop-color: light-dark(rgba(9, 30, 66, 0.54), rgba(0, 0, 0, 0.7));
   }
 }
 
@@ -103,17 +102,18 @@ body {
   color: var(--text-primary);
   font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   margin: 0;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Native <dialog> modal scroll containment & styling (Modern Web Guidance) */
+/* Native <dialog> modal scroll containment & styling */
 dialog:modal {
   overscroll-behavior: contain;
   margin: auto;
   border: 1px solid var(--border-subtle);
   background-color: var(--bg-surface);
   color: var(--text-primary);
-  border-radius: 1rem;
-  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.35);
+  border-radius: 0.75rem;
+  box-shadow: 0 20px 50px -12px rgba(9, 30, 66, 0.25);
   padding: 0;
   max-inline-size: min(94vw, 52rem);
   max-block-size: min(90dvh, 54rem);
@@ -121,34 +121,32 @@ dialog:modal {
 
 dialog::backdrop {
   background-color: var(--backdrop-color);
-  backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
-/* Form validation after interaction (:user-invalid / :user-valid) */
 .fb-input {
   background-color: var(--bg-surface);
   color: var(--text-primary);
   border: 1px solid var(--border-strong);
-  border-radius: 0.625rem;
+  border-radius: 0.5rem;
   font: inherit;
-  font-size: max(1rem, 0.9375rem);
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  font-size: max(0.9375rem, 14px);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
 .fb-input:focus-visible {
   outline: 2px solid var(--brand);
-  outline-offset: 1px;
+  outline-offset: -1px;
   border-color: var(--brand);
 }
 
 .fb-input:is(:user-invalid, .user-invalid-fallback) {
-  border-color: #dc2626;
+  border-color: #c9372c;
 }
 
 .fb-input:is(:user-valid) {
-  border-color: #16a34a;
+  border-color: #1f845a;
 }
 
 .fb-input:is(:user-invalid, .user-invalid-fallback) + .fb-error-msg {
@@ -159,8 +157,8 @@ dialog::backdrop {
   display: none;
   align-items: center;
   gap: 0.35rem;
-  color: #dc2626;
-  font-size: 0.8125rem;
+  color: #c9372c;
+  font-size: 0.75rem;
   margin-top: 0.25rem;
 }
 
@@ -181,7 +179,6 @@ dialog::backdrop {
   white-space: nowrap !important;
 }
 
-/* Sortable table visual indicator driven by th[aria-sort] */
 th[aria-sort="ascending"] .sort-icon-asc,
 th[aria-sort="descending"] .sort-icon-desc {
   opacity: 1;

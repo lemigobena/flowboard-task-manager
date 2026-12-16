@@ -366,13 +366,13 @@ function TaskDetailContent({
           </div>
         </div>
       ) : (
-        <div className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3.5 py-2 text-xs text-[var(--text-secondary)]">
+        <div className="flex items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3 py-2 text-xs text-[var(--text-secondary)]">
           <Lock
-            className="h-3.5 w-3.5 text-[var(--brand)] shrink-0"
+            className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0"
             aria-hidden="true"
           />
           <span>
-            Task details &amp; assignment are authored solely by the Workspace Admin. You can update workflow status, complete subtasks, and post comments.
+            Task definition and assignment are managed by the Admin. You can update status, check subtasks, upload files, and post comments.
           </span>
         </div>
       )}
@@ -830,7 +830,7 @@ function TaskDetailContent({
           </div>
 
           <aside className="md:col-span-5 space-y-4">
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-4 space-y-3.5 text-sm">
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-4 space-y-3 text-sm">
               <div>
                 <label
                   htmlFor="detail-status-select"
@@ -924,7 +924,7 @@ function TaskDetailContent({
               )}
             </div>
 
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-4">
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-4">
               <h3 className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2.5">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                 Recent Activity

@@ -40,14 +40,14 @@ export function Avatar({
     size === "xs"
       ? "h-5 w-5 text-[10px]"
       : size === "sm"
-      ? "h-7 w-7 text-xs"
+      ? "h-6 w-6 text-[11px]"
       : size === "lg"
-      ? "h-11 w-11 text-sm"
-      : "h-8 w-8 text-xs";
+      ? "h-10 w-10 text-sm"
+      : "h-7 w-7 text-xs";
 
   return (
     <span
-      className={`${sizeClass} inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white ring-2 ring-[var(--bg-surface)] select-none`}
+      className={`${sizeClass} inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white select-none`}
       style={{ backgroundColor: color }}
       aria-hidden="true"
       title={name}
@@ -60,41 +60,33 @@ export function Avatar({
 export function PriorityBadge({ priority }: { priority: PriorityValue }) {
   const styles: Record<
     PriorityValue,
-    { bg: string; text: string; border: string; Icon: typeof Flame }
+    { text: string; Icon: typeof Flame }
   > = {
     URGENT: {
-      bg: "bg-red-500/12 dark:bg-red-500/20",
-      text: "text-red-700 dark:text-red-300",
-      border: "border-red-500/30",
+      text: "text-red-600 dark:text-red-400",
       Icon: AlertOctagon,
     },
     HIGH: {
-      bg: "bg-amber-500/12 dark:bg-amber-500/20",
-      text: "text-amber-800 dark:text-amber-300",
-      border: "border-amber-500/30",
+      text: "text-amber-600 dark:text-amber-400",
       Icon: ArrowUp,
     },
     MEDIUM: {
-      bg: "bg-sky-500/12 dark:bg-sky-500/20",
-      text: "text-sky-800 dark:text-sky-300",
-      border: "border-sky-500/30",
+      text: "text-sky-600 dark:text-sky-400",
       Icon: Minus,
     },
     LOW: {
-      bg: "bg-slate-500/12 dark:bg-slate-400/15",
-      text: "text-slate-700 dark:text-slate-300",
-      border: "border-slate-500/25",
+      text: "text-[var(--text-muted)]",
       Icon: ArrowDown,
     },
   };
 
-  const { bg, text, border, Icon } = styles[priority];
+  const { text, Icon } = styles[priority];
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium ${bg} ${text} ${border}`}
+      className={`inline-flex items-center gap-1 text-[11px] font-medium ${text}`}
     >
-      <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
+      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{PRIORITY_LABELS[priority]}</span>
     </span>
   );
@@ -103,47 +95,42 @@ export function PriorityBadge({ priority }: { priority: PriorityValue }) {
 export function StatusBadge({ status }: { status: TaskStatusValue }) {
   const styles: Record<
     TaskStatusValue,
-    { bg: string; text: string; border: string; Icon: typeof Circle }
+    { bg: string; text: string; Icon: typeof Circle }
   > = {
     BACKLOG: {
-      bg: "bg-slate-500/10",
-      text: "text-slate-700 dark:text-slate-300",
-      border: "border-slate-500/25",
+      bg: "bg-[var(--bg-surface-muted)]",
+      text: "text-[var(--text-secondary)]",
       Icon: Layers,
     },
     TODO: {
-      bg: "bg-indigo-500/10",
-      text: "text-indigo-700 dark:text-indigo-300",
-      border: "border-indigo-500/25",
+      bg: "bg-blue-500/10",
+      text: "text-blue-700 dark:text-blue-300",
       Icon: Circle,
     },
     IN_PROGRESS: {
       bg: "bg-amber-500/12",
       text: "text-amber-800 dark:text-amber-300",
-      border: "border-amber-500/30",
       Icon: Clock,
     },
     IN_REVIEW: {
-      bg: "bg-purple-500/12",
-      text: "text-purple-700 dark:text-purple-300",
-      border: "border-purple-500/30",
+      bg: "bg-violet-500/12",
+      text: "text-violet-700 dark:text-violet-300",
       Icon: Eye,
     },
     DONE: {
       bg: "bg-emerald-500/12",
       text: "text-emerald-800 dark:text-emerald-300",
-      border: "border-emerald-500/30",
       Icon: CheckCircle2,
     },
   };
 
-  const { bg, text, border, Icon } = styles[status];
+  const { bg, text, Icon } = styles[status];
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${bg} ${text} ${border}`}
+      className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold ${bg} ${text}`}
     >
-      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
       <span>{STATUS_LABELS[status]}</span>
     </span>
   );
@@ -213,7 +200,7 @@ export function StarRatingInput({
               aria-checked={value === n}
               aria-label={`${n} star${n > 1 ? "s" : ""}`}
               onClick={() => onChange(n)}
-              className="inline-flex min-h-7 min-w-7 items-center justify-center rounded-md p-1 transition hover:bg-[var(--bg-surface-muted)]"
+              className="inline-flex min-h-7 min-w-7 items-center justify-center rounded p-1 transition hover:bg-[var(--bg-surface-muted)]"
             >
               <Star
                 className={`h-5 w-5 transition ${

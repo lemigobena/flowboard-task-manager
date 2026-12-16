@@ -189,7 +189,7 @@ export function FilesTab({
       </div>
 
       {/* Quick Upload to Any Accessible Task */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-2xs space-y-3">
+      <section className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             <UploadCloud className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" />
@@ -220,7 +220,7 @@ export function FilesTab({
 
               <label
                 htmlFor="files-tab-upload-input"
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--brand)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--brand-hover)]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[var(--brand)] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--brand-hover)]"
               >
                 <UploadCloud className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{uploading ? "Uploading..." : "Choose & Upload Files"}</span>
@@ -313,11 +313,11 @@ export function FilesTab({
 
       {/* Files Table */}
       {loading ? (
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center text-sm text-[var(--text-muted)]">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center text-sm text-[var(--text-muted)]">
           Loading uploaded files...
         </div>
       ) : filteredAttachments.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center space-y-2">
+        <div className="rounded-lg border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center space-y-1.5">
           <FolderOpen
             className="mx-auto h-8 w-8 text-[var(--text-muted)]"
             aria-hidden="true"
@@ -331,7 +331,7 @@ export function FilesTab({
           </p>
         </div>
       ) : (
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xs overflow-hidden">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
           <div
             tabIndex={0}
             role="region"

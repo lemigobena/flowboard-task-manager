@@ -23,9 +23,9 @@ interface KanbanBoardProps {
 
 const COLUMN_ACCENTS: Record<TaskStatusValue, string> = {
   BACKLOG: "bg-slate-400",
-  TODO: "bg-indigo-500",
+  TODO: "bg-blue-500",
   IN_PROGRESS: "bg-amber-500",
-  IN_REVIEW: "bg-purple-500",
+  IN_REVIEW: "bg-violet-500",
   DONE: "bg-emerald-500",
 };
 
@@ -49,7 +49,7 @@ export function KanbanBoard({
 
   return (
     <div
-      className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5 items-start"
+      className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-5 items-start"
       aria-label="Kanban task board"
     >
       {TASK_STATUSES.map((col) => {
@@ -80,33 +80,33 @@ export function KanbanBoard({
                 await onMoveTask(taskId, col.id);
               }
             }}
-            className={`flex min-h-[26rem] flex-col rounded-2xl border p-3 transition-colors ${
+            className={`flex min-h-[26rem] flex-col rounded-lg border p-2.5 transition-colors ${
               isOver
                 ? "border-[var(--brand)] bg-[var(--brand-soft)]"
                 : "border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]"
             }`}
           >
             {/* Column Header */}
-            <header className="mb-3 flex items-center justify-between gap-2 px-1">
+            <header className="mb-2.5 flex items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-2 min-w-0">
                 <span
-                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${COLUMN_ACCENTS[col.id]}`}
+                  className={`h-2 w-2 shrink-0 rounded-full ${COLUMN_ACCENTS[col.id]}`}
                   aria-hidden="true"
                 />
-                <h2 className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                <h2 className="truncate text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
                   {col.label}
                 </h2>
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--bg-surface)] px-1.5 text-xs font-semibold tabular-nums text-[var(--text-secondary)] border border-[var(--border-subtle)]">
+                <span className="text-xs font-semibold tabular-nums text-[var(--text-muted)]">
                   {colTasks.length}
                 </span>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <span
-                  className="text-[11px] font-medium tabular-nums text-[var(--text-muted)]"
+                  className="text-[11px] font-mono tabular-nums text-[var(--text-muted)]"
                   title="Total story points"
                 >
-                  {colPoints} pts
+                  {colPoints}p
                 </span>
                 {isAdmin && onCreateInStatus && (
                   <button
@@ -114,7 +114,7 @@ export function KanbanBoard({
                     onClick={() => onCreateInStatus(col.id)}
                     aria-label={`Create task in ${col.label}`}
                     title={`New task in ${col.label}`}
-                    className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-secondary)] transition hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+                    className="inline-flex h-6 w-6 items-center justify-center rounded text-[var(--text-muted)] transition hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -123,10 +123,10 @@ export function KanbanBoard({
             </header>
 
             {/* Cards Stack */}
-            <div className="flex flex-1 flex-col gap-2.5">
+            <div className="flex flex-1 flex-col gap-2">
               {colTasks.length === 0 ? (
-                <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-[var(--border-subtle)] p-6 text-center text-xs text-[var(--text-muted)]">
-                  No tasks in {col.label}
+                <div className="flex flex-1 items-center justify-center rounded-md border border-dashed border-[var(--border-subtle)] p-6 text-center text-xs text-[var(--text-muted)]">
+                  Empty
                 </div>
               ) : (
                 colTasks.map((task) => {
@@ -152,61 +152,53 @@ export function KanbanBoard({
                         setDraggedTaskId(null);
                         setDragOverCol(null);
                       }}
-                      className={`group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-2xs transition hover:border-[var(--border-strong)] hover:shadow-sm ${
+                      className={`group rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 transition hover:border-[var(--border-strong)] ${
                         draggedTaskId === task.id ? "opacity-50" : ""
                       }`}
                     >
-                      {/* Top row: Key + Project + Priority */}
+                      {/* Top row: Issue Key + Priority */}
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 min-w-0">
                           <span
-                            className="h-2 w-2 shrink-0 rounded-full"
+                            className="h-2 w-2 shrink-0 rounded-[2px]"
                             style={{ backgroundColor: task.project.color }}
                             aria-hidden="true"
                           />
-                          <span className="font-mono text-[11px] font-semibold text-[var(--text-muted)]">
+                          <span className="font-mono text-[11px] font-medium text-[var(--text-muted)]">
                             {task.issueKey}
                           </span>
                         </div>
                         <PriorityBadge priority={task.priority} />
                       </div>
 
-                      {/* Title button (opens detail modal) */}
+                      {/* Title */}
                       <button
                         type="button"
                         onClick={() => onSelectTask(task)}
-                        className="mt-2 block w-full text-left text-sm font-semibold leading-snug text-[var(--text-primary)] hover:text-[var(--brand)]"
+                        className="mt-1.5 block w-full text-left text-[13.5px] font-medium leading-snug text-[var(--text-primary)] hover:text-[var(--brand)]"
                       >
                         {task.title}
                       </button>
 
                       {/* Labels */}
                       {task.labels.length > 0 && (
-                        <div className="mt-2.5 flex flex-wrap gap-1">
+                        <div className="mt-2 flex flex-wrap gap-1">
                           {task.labels.slice(0, 3).map((label) => (
                             <span
                               key={label}
-                              className="rounded-md bg-[var(--bg-surface-muted)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]"
+                              className="rounded bg-[var(--bg-surface-muted)] px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--text-secondary)]"
                             >
-                              #{label}
+                              {label}
                             </span>
                           ))}
                         </div>
                       )}
 
-                      {/* Subtasks progress bar */}
+                      {/* Subtask progress */}
                       {totalSubtasks > 0 && (
-                        <div className="mt-3 space-y-1">
-                          <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-                            <span className="inline-flex items-center gap-1">
-                              <CheckSquare className="h-3 w-3" aria-hidden="true" />
-                              Subtasks
-                            </span>
-                            <span className="tabular-nums font-medium">
-                              {doneSubtasks}/{totalSubtasks}
-                            </span>
-                          </div>
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-surface-muted)]">
+                        <div className="mt-2.5 flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+                          <CheckSquare className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          <div className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--bg-surface-muted)]">
                             <div
                               className="h-full rounded-full bg-emerald-500 transition-all"
                               style={{
@@ -216,17 +208,20 @@ export function KanbanBoard({
                               }}
                             />
                           </div>
+                          <span className="tabular-nums font-mono text-[10.5px]">
+                            {doneSubtasks}/{totalSubtasks}
+                          </span>
                         </div>
                       )}
 
-                      {/* Footer Metadata */}
-                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2.5 text-xs text-[var(--text-muted)]">
-                        <div className="flex items-center gap-2.5 min-w-0">
+                      {/* Footer Metadata & Quick Move */}
+                      <div className="mt-2.5 flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)] text-[11px] text-[var(--text-muted)]">
+                        <div className="flex items-center gap-2 min-w-0">
                           {task.dueDate && (
                             <span
-                              className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium ${
+                              className={`inline-flex items-center gap-1 font-medium ${
                                 isOverdue
-                                  ? "bg-red-500/12 text-red-700 dark:text-red-300"
+                                  ? "text-red-600 dark:text-red-400"
                                   : "text-[var(--text-muted)]"
                               }`}
                             >
@@ -246,7 +241,7 @@ export function KanbanBoard({
                           )}
                           {(task._count?.comments ?? 0) > 0 && (
                             <span
-                              className="inline-flex items-center gap-1 text-[11px]"
+                              className="inline-flex items-center gap-0.5"
                               title="Comments"
                             >
                               <MessageSquare
@@ -258,7 +253,7 @@ export function KanbanBoard({
                           )}
                           {(task._count?.attachments ?? 0) > 0 && (
                             <span
-                              className="inline-flex items-center gap-1 text-[11px]"
+                              className="inline-flex items-center gap-0.5"
                               title="Uploaded files"
                             >
                               <Paperclip
@@ -269,45 +264,44 @@ export function KanbanBoard({
                             </span>
                           )}
                           <span
-                            className="rounded bg-[var(--bg-surface-muted)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-secondary)]"
+                            className="font-mono text-[10.5px] text-[var(--text-muted)]"
                             title="Story Points"
                           >
                             {task.storyPoints}pt
                           </span>
                         </div>
 
-                        <Avatar
-                          name={task.assignee.name}
-                          color={task.assignee.avatarColor}
-                          size="xs"
-                        />
-                      </div>
-
-                      {/* Accessible keyboard/touch quick status switcher */}
-                      <div className="mt-2.5">
-                        <label
-                          htmlFor={`move-${task.id}`}
-                          className="sr-only"
-                        >
-                          Move {task.issueKey} status
-                        </label>
-                        <select
-                          id={`move-${task.id}`}
-                          value={task.status}
-                          onChange={(e) =>
-                            onMoveTask(
-                              task.id,
-                              e.target.value as TaskStatusValue
-                            )
-                          }
-                          className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-strong)]"
-                        >
-                          {TASK_STATUSES.map((s) => (
-                            <option key={s.id} value={s.id}>
-                              Status: {s.label}
-                            </option>
-                          ))}
-                        </select>
+                        <div className="flex items-center gap-1.5">
+                          <label
+                            htmlFor={`move-${task.id}`}
+                            className="sr-only"
+                          >
+                            Move {task.issueKey} status
+                          </label>
+                          <select
+                            id={`move-${task.id}`}
+                            value={task.status}
+                            onChange={(e) =>
+                              onMoveTask(
+                                task.id,
+                                e.target.value as TaskStatusValue
+                              )
+                            }
+                            aria-label={`Change status for ${task.issueKey}`}
+                            className="max-w-[5.5rem] rounded border border-transparent bg-transparent px-1 py-0.5 text-[11px] font-medium text-[var(--text-muted)] transition hover:border-[var(--border-subtle)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]"
+                          >
+                            {TASK_STATUSES.map((s) => (
+                              <option key={s.id} value={s.id}>
+                                {s.shortLabel}
+                              </option>
+                            ))}
+                          </select>
+                          <Avatar
+                            name={task.assignee.name}
+                            color={task.assignee.avatarColor}
+                            size="xs"
+                          />
+                        </div>
                       </div>
                     </article>
                   );

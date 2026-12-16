@@ -148,7 +148,7 @@ export function TaskTable({
   }, [tasks, sortKey, sortDir]);
 
   return (
-    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xs overflow-hidden">
+    <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
       <div role="status" aria-live="polite" className="visually-hidden">
         {statusMessage}
       </div>

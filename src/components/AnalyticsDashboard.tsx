@@ -63,15 +63,15 @@ export function AnalyticsDashboard({
 
   if (loading && !data) {
     return (
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center text-sm text-[var(--text-muted)]">
-        Calculating task analytics from Neon PostgreSQL...
+      <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center text-sm text-[var(--text-muted)]">
+        Loading task analytics...
       </div>
     );
   }
 
   if (!data) {
     return (
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center text-sm text-[var(--text-muted)]">
+      <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center text-sm text-[var(--text-muted)]">
         Unable to load analytics.
       </div>
     );
@@ -108,7 +108,7 @@ export function AnalyticsDashboard({
 
         {isAdmin && data.team && (
           <div
-            className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-1"
+            className="inline-flex rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-0.5"
             role="group"
             aria-label="Analytics scope"
           >
@@ -116,9 +116,9 @@ export function AnalyticsDashboard({
               type="button"
               onClick={() => setScope("team")}
               aria-pressed={scope === "team"}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`rounded px-3 py-1 text-xs font-medium transition ${
                 scope === "team"
-                  ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
+                  ? "bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)]"
                   : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -128,9 +128,9 @@ export function AnalyticsDashboard({
               type="button"
               onClick={() => setScope("personal")}
               aria-pressed={scope === "personal"}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`rounded px-3 py-1 text-xs font-medium transition ${
                 scope === "personal"
-                  ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
+                  ? "bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)]"
                   : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -143,24 +143,24 @@ export function AnalyticsDashboard({
       {/* KPI Summary Cards */}
       <section
         aria-label="Key performance metrics"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
       >
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-2xs">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               Completion Rate
             </span>
             <CheckCircle2 className="h-4 w-4 text-emerald-500" aria-hidden="true" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tabular-nums text-[var(--text-primary)]">
+            <span className="text-2xl font-bold tabular-nums text-[var(--text-primary)]">
               {activeStats.completionRate}%
             </span>
             <span className="text-xs text-[var(--text-muted)]">
               {activeStats.completedTasks} / {activeStats.totalTasks} tasks
             </span>
           </div>
-          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-surface-muted)]">
+          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-surface-muted)]">
             <div
               className="h-full rounded-full bg-emerald-500 transition-all"
               style={{ width: `${activeStats.completionRate}%` }}
@@ -168,22 +168,22 @@ export function AnalyticsDashboard({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-2xs">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               Story Points Delivered
             </span>
-            <TrendingUp className="h-4 w-4 text-indigo-500" aria-hidden="true" />
+            <TrendingUp className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tabular-nums text-[var(--text-primary)]">
+            <span className="text-2xl font-bold tabular-nums text-[var(--text-primary)]">
               {activeStats.completedPoints}
             </span>
             <span className="text-xs text-[var(--text-muted)]">
               of {activeStats.totalPoints} total pts
             </span>
           </div>
-          <p className="mt-3 text-xs text-[var(--text-secondary)]">
+          <p className="mt-3 text-xs text-[var(--text-muted)]">
             {activeStats.totalPoints > 0
               ? `${Math.round(
                   (activeStats.completedPoints / activeStats.totalPoints) * 100
@@ -192,9 +192,9 @@ export function AnalyticsDashboard({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-2xs">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               {scope === "team" && isAdmin
                 ? "Overdue Risk"
                 : "On-Time Delivery"}
@@ -208,14 +208,14 @@ export function AnalyticsDashboard({
           {scope === "team" && isAdmin && data.team ? (
             <>
               <div className="mt-2 flex items-baseline gap-2">
-                <span className="text-3xl font-bold tabular-nums text-[var(--text-primary)]">
+                <span className="text-2xl font-bold tabular-nums text-[var(--text-primary)]">
                   {data.team.overdueTasks}
                 </span>
                 <span className="text-xs text-[var(--text-muted)]">
                   open past due date
                 </span>
               </div>
-              <p className="mt-3 text-xs text-[var(--text-secondary)]">
+              <p className="mt-3 text-xs text-[var(--text-muted)]">
                 {data.team.overdueTasks === 0
                   ? "All active tasks are on schedule."
                   : "Review overdue tasks in Board or List view."}
@@ -224,23 +224,23 @@ export function AnalyticsDashboard({
           ) : (
             <>
               <div className="mt-2 flex items-baseline gap-2">
-                <span className="text-3xl font-bold tabular-nums text-[var(--text-primary)]">
+                <span className="text-2xl font-bold tabular-nums text-[var(--text-primary)]">
                   {p.onTimeRate}%
                 </span>
                 <span className="text-xs text-[var(--text-muted)]">
                   {p.overdueCount} overdue
                 </span>
               </div>
-              <p className="mt-3 text-xs text-[var(--text-secondary)]">
+              <p className="mt-3 text-xs text-[var(--text-muted)]">
                 {p.inProgressTasks} active tasks currently in flight
               </p>
             </>
           )}
         </div>
 
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-2xs">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               {scope === "team" && isAdmin
                 ? "Avg Team Rating"
                 : "My Admin Rating"}
@@ -248,7 +248,7 @@ export function AnalyticsDashboard({
             <Award className="h-4 w-4 text-amber-500" aria-hidden="true" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tabular-nums text-[var(--text-primary)]">
+            <span className="text-2xl font-bold tabular-nums text-[var(--text-primary)]">
               {scope === "team" && isAdmin && data.team
                 ? data.team.avgTeamRating !== null
                   ? data.team.avgTeamRating.toFixed(1)
@@ -277,9 +277,9 @@ export function AnalyticsDashboard({
       </section>
 
       {/* Charts Row: 6-Week Velocity + Status Breakdown */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-4 lg:grid-cols-12">
         {/* Weekly Velocity SVG Bar Chart */}
-        <section className="lg:col-span-7 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xs">
+        <section className="lg:col-span-7 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
           <div className="flex items-center justify-between gap-2 mb-5">
             <div>
               <h3 className="text-base font-semibold text-[var(--text-primary)]">
@@ -388,7 +388,7 @@ export function AnalyticsDashboard({
         </section>
 
         {/* Status Distribution */}
-        <section className="lg:col-span-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xs">
+        <section className="lg:col-span-5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
           <div className="flex items-center justify-between gap-2 mb-5">
             <div>
               <h3 className="text-base font-semibold text-[var(--text-primary)]">
@@ -436,9 +436,9 @@ export function AnalyticsDashboard({
       </div>
 
       {/* Priority + Projects + Deadlines */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-4 lg:grid-cols-12">
         {/* Priority Breakdown & Subtasks */}
-        <section className="lg:col-span-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xs space-y-5">
+        <section className="lg:col-span-5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
           <div>
             <h3 className="text-base font-semibold text-[var(--text-primary)]">
               Priority &amp; Checklist Execution
@@ -505,7 +505,7 @@ export function AnalyticsDashboard({
         </section>
 
         {/* Deadlines & Focus Queue */}
-        <section className="lg:col-span-7 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xs space-y-4">
+        <section className="lg:col-span-7 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-base font-semibold text-[var(--text-primary)]">
@@ -606,7 +606,7 @@ export function AnalyticsDashboard({
 
       {/* Received Admin Ratings & Feedback */}
       {!isAdmin && (
-        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xs space-y-5">
+        <section className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h3 className="text-base font-semibold text-[var(--text-primary)]">

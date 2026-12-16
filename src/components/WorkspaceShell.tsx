@@ -193,20 +193,20 @@ export function WorkspaceShell({
   ];
 
   const SidebarContent = (
-    <div className="flex h-full flex-col justify-between p-4">
-      <div className="space-y-6">
+    <div className="flex h-full flex-col justify-between p-3.5">
+      <div className="space-y-5">
         {/* Brand */}
-        <div className="flex items-center justify-between gap-2 px-1">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand)] text-white shadow-xs">
-              <Kanban className="h-5 w-5" aria-hidden="true" />
+        <div className="flex items-center justify-between gap-2 px-1.5 pt-0.5">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[var(--brand)] text-white">
+              <Kanban className="h-4 w-4" aria-hidden="true" />
             </span>
-            <div>
-              <div className="text-base font-bold tracking-tight text-[var(--text-primary)]">
+            <div className="leading-tight">
+              <div className="text-sm font-bold tracking-tight text-[var(--text-primary)]">
                 FlowBoard
               </div>
-              <div className="text-[11px] font-medium text-[var(--text-muted)]">
-                {isAdmin ? "Admin Console" : "Member Workspace"}
+              <div className="text-[11px] text-[var(--text-muted)]">
+                {isAdmin ? "Admin workspace" : "Assigned tasks"}
               </div>
             </div>
           </div>
@@ -214,14 +214,14 @@ export function WorkspaceShell({
             type="button"
             onClick={() => setMobileMenuOpen(false)}
             aria-label="Close navigation menu"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] lg:hidden"
+            className="inline-flex h-7 w-7 items-center justify-center rounded text-[var(--text-muted)] lg:hidden"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Navigation */}
-        <nav aria-label="Workspace navigation" className="space-y-1">
+        <nav aria-label="Workspace navigation" className="space-y-0.5">
           {navItems.map(({ id, label, Icon }) => {
             const active = view === id;
             return (
@@ -233,13 +233,18 @@ export function WorkspaceShell({
                   setMobileMenuOpen(false);
                 }}
                 aria-current={active ? "page" : undefined}
-                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+                className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-medium transition ${
                   active
-                    ? "bg-[var(--brand-soft)] text-[var(--brand-soft-text)]"
-                    : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]"
+                    ? "bg-[var(--bg-surface-muted)] font-semibold text-[var(--text-primary)]"
+                    : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)]/60 hover:text-[var(--text-primary)]"
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <Icon
+                  className={`h-4 w-4 shrink-0 ${
+                    active ? "text-[var(--brand)]" : "text-[var(--text-muted)]"
+                  }`}
+                  aria-hidden="true"
+                />
                 <span>{label}</span>
               </button>
             );
@@ -247,7 +252,7 @@ export function WorkspaceShell({
         </nav>
 
         {/* Projects */}
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <div className="flex items-center justify-between px-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               Projects
@@ -258,14 +263,14 @@ export function WorkspaceShell({
                 onClick={() => setCreateProjectOpen(true)}
                 aria-label="Create project"
                 title="New project"
-                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]"
+                className="inline-flex h-6 w-6 items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]"
               >
                 <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             <button
               type="button"
               onClick={() => {
@@ -273,13 +278,13 @@ export function WorkspaceShell({
                 if (view !== "board" && view !== "list") setView("board");
                 setMobileMenuOpen(false);
               }}
-              className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition ${
+              className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs transition ${
                 projectFilter === "ALL"
                   ? "bg-[var(--bg-surface-muted)] text-[var(--text-primary)] font-semibold"
-                  : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)]"
+                  : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)]/60"
               }`}
             >
-              <span>All Projects</span>
+              <span>All projects</span>
               <span className="tabular-nums text-[var(--text-muted)]">
                 {tasks.length}
               </span>
@@ -295,15 +300,15 @@ export function WorkspaceShell({
                     setView("board");
                   setMobileMenuOpen(false);
                 }}
-                className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-medium transition ${
+                className={`flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs transition ${
                   projectFilter === p.id
                     ? "bg-[var(--bg-surface-muted)] text-[var(--text-primary)] font-semibold"
-                    : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)]"
+                    : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)]/60"
                 }`}
               >
                 <span className="flex items-center gap-2 min-w-0">
                   <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-full"
+                    className="h-2.5 w-2.5 shrink-0 rounded-[3px]"
                     style={{ backgroundColor: p.color }}
                     aria-hidden="true"
                   />
@@ -318,28 +323,9 @@ export function WorkspaceShell({
         </div>
       </div>
 
-      {/* Bottom Policy + Profile */}
-      <div className="space-y-3 pt-4 border-t border-[var(--border-subtle)]">
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-3 text-xs">
-          <div className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
-            {isAdmin ? (
-              <ShieldCheck
-                className="h-3.5 w-3.5 text-indigo-500"
-                aria-hidden="true"
-              />
-            ) : (
-              <Lock className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
-            )}
-            <span>{isAdmin ? "Sole Task Author" : "Read & Execute Role"}</span>
-          </div>
-          <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-muted)]">
-            {isAdmin
-              ? "You are the only account authorized to create tasks, assign work, and rate team members."
-              : "Only the Workspace Admin writes tasks. You see tasks assigned to you and can update progress."}
-          </p>
-        </div>
-
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
+      {/* Bottom Profile */}
+      <div className="pt-3 border-t border-[var(--border-subtle)]">
+        <div className="flex items-center justify-between gap-2 rounded-md px-1.5 py-1.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <Avatar
               name={currentUser.name}
@@ -361,7 +347,7 @@ export function WorkspaceShell({
             onClick={handleLogout}
             aria-label="Sign out"
             title="Sign out"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-[var(--bg-surface-muted)] hover:text-red-600"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-[var(--text-muted)] transition hover:bg-[var(--bg-surface-muted)] hover:text-red-600"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -373,7 +359,7 @@ export function WorkspaceShell({
   return (
     <div className="min-h-dvh flex bg-[var(--bg-app)]">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-68 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <aside className="hidden lg:block w-60 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)]">
         <div className="sticky top-0 h-dvh overflow-y-auto">{SidebarContent}</div>
       </aside>
 
@@ -394,37 +380,29 @@ export function WorkspaceShell({
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 px-4 py-3 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] lg:hidden"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] text-[var(--text-secondary)] lg:hidden"
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
-                  {navItems.find((n) => n.id === view)?.label}
-                </h1>
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                    isAdmin
-                      ? "bg-indigo-600 text-white"
-                      : "bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
-                  }`}
-                >
-                  {isAdmin ? (
-                    <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                  ) : (
-                    <UserCheck className="h-3 w-3" aria-hidden="true" />
-                  )}
-                  {isAdmin ? "Admin" : "Member"}
-                </span>
-              </div>
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
+                {navItems.find((n) => n.id === view)?.label}
+              </h1>
+              <span className="inline-flex items-center gap-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+                {isAdmin ? (
+                  <ShieldCheck className="h-3 w-3 text-[var(--brand)]" aria-hidden="true" />
+                ) : (
+                  <UserCheck className="h-3 w-3 text-[var(--text-muted)]" aria-hidden="true" />
+                )}
+                {isAdmin ? "Admin" : "Member"}
+              </span>
             </div>
           </div>
 
@@ -438,15 +416,15 @@ export function WorkspaceShell({
                   setCreateTaskStatus("TODO");
                   setCreateTaskOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--brand)] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--brand-hover)]"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[var(--brand)] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--brand-hover)]"
               >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>Create Task</span>
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>New task</span>
               </button>
             ) : (
-              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)]">
-                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                Tasks assigned by Admin
+              <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                <Lock className="h-3 w-3" aria-hidden="true" />
+                Admin writes tasks
               </span>
             )}
           </div>

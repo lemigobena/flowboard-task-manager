@@ -124,7 +124,7 @@ export function AdminRatingsHub({
 
   if (loading && users.length === 0) {
     return (
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center text-sm text-[var(--text-muted)]">
+      <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center text-sm text-[var(--text-muted)]">
         Loading team performance &amp; ratings...
       </div>
     );
@@ -154,11 +154,11 @@ export function AdminRatingsHub({
       </div>
 
       {/* Member Scorecard Grid */}
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {members.map((member) => (
           <article
             key={member.id}
-            className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-2xs transition hover:border-[var(--border-strong)]"
+            className="flex flex-col justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition hover:border-[var(--border-strong)]"
           >
             <div className="space-y-4">
               {/* Top Profile + Rating */}
@@ -257,26 +257,26 @@ export function AdminRatingsHub({
               )}
             </div>
 
-            {/* Actions */}
-            <div className="mt-5 flex items-center gap-2 border-t border-[var(--border-subtle)] pt-4">
+              {/* Actions */}
+            <div className="mt-4 flex items-center gap-2 border-t border-[var(--border-subtle)] pt-3">
               <button
                 type="button"
                 onClick={() => {
                   setSelectedMember(member);
                   setFormError(null);
                 }}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--brand)] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[var(--brand-hover)]"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-[var(--brand)] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--brand-hover)]"
               >
                 <Star className="h-3.5 w-3.5" aria-hidden="true" />
-                Rate Member
+                Rate member
               </button>
               <button
                 type="button"
                 onClick={() => onFilterByMember(member.id)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-surface-muted)]"
+                className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-surface-muted)]"
               >
                 <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                View Tasks
+                View tasks
               </button>
             </div>
           </article>
