@@ -4,12 +4,14 @@ import { useState } from "react";
 import { Paperclip, Plus, Trash2, Upload } from "lucide-react";
 import { formatFileSize } from "@/lib/files";
 import {
+  DAILY_MAX_TASKS,
+  DAILY_MIN_TASKS,
   TASK_PRIORITIES,
   TASK_STATUSES,
   type PriorityValue,
   type TaskStatusValue,
 } from "@/lib/constants";
-import type { ProjectSummary, UserSummary } from "@/types/flowboard";
+import type { ProjectSummary, TaskItem, UserSummary } from "@/types/flowboard";
 import { NativeDialog } from "./NativeDialog";
 
 interface CreateTaskModalProps {
@@ -17,6 +19,7 @@ interface CreateTaskModalProps {
   initialStatus?: TaskStatusValue;
   projects: ProjectSummary[];
   users: UserSummary[];
+  tasks: TaskItem[];
   onClose: () => void;
   onCreated: () => Promise<void>;
 }
@@ -25,18 +28,21 @@ function CreateTaskForm({
   initialStatus,
   projects,
   users,
+  tasks,
   onClose,
   onCreated,
 }: {
   initialStatus: TaskStatusValue;
   projects: ProjectSummary[];
   users: UserSummary[];
+  tasks: TaskItem[];
   onClose: () => void;
   onCreated: () => Promise<void>;
 }) {
   const members = users.filter((u) => u.role === "MEMBER");
   const assignableUsers = members.length > 0 ? members : users;
 
+  const todayIso = new Date().toISOString().slice(0, 10);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [projectId, setProjectId] = useState(projects[0]?.id ?? "");
@@ -44,13 +50,24 @@ function CreateTaskForm({
   const [status, setStatus] = useState<TaskStatusValue>(initialStatus);
   const [priority, setPriority] = useState<PriorityValue>("MEDIUM");
   const [storyPoints, setStoryPoints] = useState(3);
-  const [dueDate, setDueDate] = useState("");
+  const [dueDate, setDueDate] = useState(todayIso);
   const [labelsText, setLabelsText] = useState("");
   const [subtasks, setSubtasks] = useState<string[]>([]);
   const [subtaskDraft, setSubtaskDraft] = useState("");
   const [queuedFiles, setQueuedFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const targetDateKey = dueDate || todayIso;
+  const dailyTaskCount = tasks.filter((t) => {
+    if (t.assigneeId !== assigneeId) return false;
+    const refDate = (t.dueDate ?? t.createdAt).slice(0, 10);
+    return refDate === targetDateKey;
+  }).length;
+  const atDailyMax = dailyTaskCount >= DAILY_MAX_TASKS;
+  const belowDailyMinAfterCreate = dailyTaskCount + 1 < DAILY_MIN_TASKS;
+  const selectedUserName =
+    users.find((u) => u.id === assigneeId)?.name ?? "Selected user";
 
   function addSubtaskItem() {
     const trimmed = subtaskDraft.trim();
@@ -270,6 +287,29 @@ function CreateTaskForm({
         </div>
       </div>
 
+      {/* Daily Cap (Min 2 / Max 5 per day per user) Indicator */}
+      <div
+        className={`rounded-md border px-3 py-2 text-xs ${
+          atDailyMax
+            ? "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300"
+            : belowDailyMinAfterCreate
+            ? "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300"
+            : "border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]"
+        }`}
+      >
+        <span className="font-semibold">{selectedUserName}</span> has{" "}
+        <span className="font-mono font-bold">
+          {dailyTaskCount}/{DAILY_MAX_TASKS}
+        </span>{" "}
+        tasks on <span className="font-mono">{targetDateKey}</span> (daily cap:
+        min {DAILY_MIN_TASKS}, max {DAILY_MAX_TASKS}).
+        {atDailyMax &&
+          " Maximum 5 tasks/day reached — pick another date or assignee."}
+        {!atDailyMax &&
+          belowDailyMinAfterCreate &&
+          ` Add at least ${DAILY_MIN_TASKS - (dailyTaskCount + 1)} more to meet the daily minimum of ${DAILY_MIN_TASKS}.`}
+      </div>
+
       <div className="flex flex-col gap-1">
         <label htmlFor="create-task-labels" className="text-sm font-medium">
           Labels (comma-separated)
@@ -404,7 +444,7 @@ function CreateTaskForm({
         </button>
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || atDailyMax}
           className="rounded-xl bg-[var(--brand)] px-5 py-2 text-sm font-semibold text-white hover:bg-[var(--brand-hover)] disabled:opacity-60"
         >
           {submitting ? "Creating..." : "Create Task"}
@@ -419,6 +459,7 @@ export function CreateTaskModal({
   initialStatus = "TODO",
   projects,
   users,
+  tasks,
   onClose,
   onCreated,
 }: CreateTaskModalProps) {
@@ -436,6 +477,7 @@ export function CreateTaskModal({
           initialStatus={initialStatus}
           projects={projects}
           users={users}
+          tasks={tasks}
           onClose={onClose}
           onCreated={onCreated}
         />

@@ -816,7 +816,7 @@ async function main() {
       key: "FIG",
       name: "SAFAR Figma UI/UX",
       description:
-        "Week -2 (Dec 2–8): Design System & 7 role-specific Figma frame deliverables (100% completed).",
+        "Week -2 (Dec 2–8): Design System & 7 role-specific Figma frame deliverables (In Review).",
       color: "#0f766e",
       createdById: admin.id,
     },
@@ -827,7 +827,7 @@ async function main() {
       key: "FE",
       name: "SAFAR Frontend & Cross-Check",
       description:
-        "Last 7 Days (Dec 9–15): All 7 Web/Mobile frontends plus peer cross-check reviews (100% completed).",
+        "Last 7 Days (Dec 9–15): All 7 Web/Mobile frontends plus peer cross-check reviews (To Do).",
       color: "#0c66e4",
       createdById: admin.id,
     },
@@ -838,16 +838,15 @@ async function main() {
       key: "API",
       name: "SAFAR Backend API & Integration",
       description:
-        "Next 7 Days (Dec 16–22): Safar_Backend modules, adapters, RBAC, and frontend/mobile API wiring (0% done).",
+        "Next 7 Days (Dec 16–22): Safar_Backend modules, adapters, RBAC, and API wiring (Backlog).",
       color: "#d97706",
       createdById: admin.id,
     },
   });
 
-  // 3. Build all 588 tasks (4 tasks/day x 7 days x 3 weeks x 7 users)
-  //    - Figma week: days -14..-8 (all DONE, completed on time)
-  //    - Frontend + Peer Cross-Check week: days -7..-1 (all DONE, completed on time)
-  //    - API week: days 0..+6 (NONE DONE: TODO / IN_PROGRESS / BACKLOG)
+  // Daily counts strictly between min 2 and max 5 per day per user (sum = 25 per week)
+  const DAILY_CAP_PATTERN = [2, 4, 5, 3, 4, 2, 5];
+
   const taskRows: Prisma.TaskCreateManyInput[] = [];
   let figCounter = 100;
   let feCounter = 100;
@@ -861,7 +860,8 @@ async function main() {
     Priority.LOW,
   ];
 
-  for (const plan of TEAM_PLANS) {
+  for (let uIdx = 0; uIdx < TEAM_PLANS.length; uIdx++) {
+    const plan = TEAM_PLANS[uIdx];
     const assignee = userMap.get(plan.key)!;
     if (
       plan.figmaTasks.length < 28 ||
@@ -871,19 +871,20 @@ async function main() {
       throw new Error(`Expected >= 28 tasks per phase for ${plan.name}`);
     }
 
-    // Phase 1: Figma (Days -14..-8, 4 tasks/day, all DONE)
+    // Phase 1: Figma (Days -14..-8, 2-5 tasks/day, ALL IN_REVIEW)
+    let figCursor = 0;
     for (let dayIdx = 0; dayIdx < 7; dayIdx++) {
       const offset = -14 + dayIdx;
-      for (let slot = 0; slot < 4; slot++) {
-        const idx = dayIdx * 4 + slot;
-        const title = plan.figmaTasks[idx];
+      const dayCount = DAILY_CAP_PATTERN[(dayIdx + uIdx) % 7];
+      for (let slot = 0; slot < dayCount; slot++) {
+        const title = plan.figmaTasks[figCursor++];
         figCounter += 1;
         taskRows.push({
           issueKey: `FIG-${figCounter}`,
           title,
           description: `Figma design deliverable for ${plan.portalName} (${plan.repoName}). Created per Safar UI & Design System specifications.`,
           status: TaskStatus.IN_REVIEW,
-          priority: prioritiesCycle[(idx + dayIdx) % prioritiesCycle.length],
+          priority: prioritiesCycle[(figCursor + dayIdx) % prioritiesCycle.length],
           storyPoints: slot === 0 ? 3 : 2,
           labels: ["figma", "ui-ux", plan.key],
           position: position++,
@@ -897,12 +898,18 @@ async function main() {
       }
     }
 
-    // Phase 2: Frontend + Peer Cross-Check (Days -7..-1, 4 tasks/day, all DONE)
+    // Phase 2: Frontend + Peer Cross-Check (Days -7..-1, 2-5 tasks/day, ALL TODO)
+    // Always include the 21 core frontend tasks + all 4 peer cross-check tasks (indices 24..27) = 25 tasks
+    const selectedFrontendTasks = [
+      ...plan.frontendTasks.slice(0, 21),
+      ...plan.frontendTasks.slice(24, 28),
+    ];
+    let feCursor = 0;
     for (let dayIdx = 0; dayIdx < 7; dayIdx++) {
       const offset = -7 + dayIdx;
-      for (let slot = 0; slot < 4; slot++) {
-        const idx = dayIdx * 4 + slot;
-        const title = plan.frontendTasks[idx];
+      const dayCount = DAILY_CAP_PATTERN[(dayIdx + uIdx + 2) % 7];
+      for (let slot = 0; slot < dayCount; slot++) {
+        const title = selectedFrontendTasks[feCursor++];
         const isCrossCheck = title.startsWith("Cross-check ");
         if (isCrossCheck && title.includes(plan.repoName)) {
           throw new Error(
@@ -915,11 +922,11 @@ async function main() {
           title,
           description: isCrossCheck
             ? `Peer code & UI cross-check review of ${plan.peerOwnerName}'s ${plan.peerRepoName}. Verified Safar palette (#0F5C53), language switcher (EN|AM|AO), component structure, and build cleanliness.`
-            : `Frontend implementation task in ${plan.repoName} (${plan.portalName}). Completed with Safar Design System tokens and mock data flows.`,
+            : `Frontend implementation task in ${plan.repoName} (${plan.portalName}).`,
           status: TaskStatus.TODO,
           priority: isCrossCheck
             ? Priority.HIGH
-            : prioritiesCycle[(idx + 1) % prioritiesCycle.length],
+            : prioritiesCycle[(feCursor + 1) % prioritiesCycle.length],
           storyPoints: isCrossCheck ? 3 : slot === 0 ? 5 : 3,
           labels: isCrossCheck
             ? ["cross-check", "peer-review", plan.key]
@@ -935,22 +942,19 @@ async function main() {
       }
     }
 
-    // Phase 3: Backend API & Integration (Days 0..+6, 4 tasks/day, NONE DONE)
+    // Phase 3: Backend API & Integration (Days 0..+6, 2-5 tasks/day, ALL BACKLOG)
+    let apiCursor = 0;
     for (let dayIdx = 0; dayIdx < 7; dayIdx++) {
-      const offset = dayIdx; // 0 = today (Dec 16) through +6 (Dec 22)
-      for (let slot = 0; slot < 4; slot++) {
-        const idx = dayIdx * 4 + slot;
-        const title = plan.apiTasks[idx];
+      const offset = dayIdx;
+      const dayCount = DAILY_CAP_PATTERN[(dayIdx + uIdx + 4) % 7];
+      for (let slot = 0; slot < dayCount; slot++) {
+        const title = plan.apiTasks[apiCursor++];
         apiCounter += 1;
-
-        // All API tasks start as TODO (no DONE, no IN_PROGRESS, no IN_REVIEW)
-        const status: TaskStatus = TaskStatus.TODO;
-
         taskRows.push({
           issueKey: `API-${apiCounter}`,
           title,
-          description: `Backend API & integration task connecting Safar_Backend to ${plan.repoName} (${plan.portalName}). Scheduled for the next 7-day API sprint.`,
-          status,
+          description: `Backend API & integration task connecting Safar_Backend to ${plan.repoName} (${plan.portalName}). Scheduled in Backlog for the next 7-day API sprint.`,
+          status: TaskStatus.BACKLOG,
           priority:
             slot === 0
               ? Priority.URGENT
@@ -1062,7 +1066,7 @@ async function main() {
   });
 
   console.log(
-    `Seed completed! Created 7 users, 3 projects, ${taskRows.length} tasks (196 FIG IN_REVIEW, 196 FE+CrossCheck TODO, 196 API TODO).`
+    `Seed completed! Created 7 users, 3 projects, ${taskRows.length} tasks (175 FIG IN_REVIEW, 175 FE+CrossCheck TODO, 175 API BACKLOG; 2–5 tasks/day/user).`
   );
 }
 

@@ -3,6 +3,7 @@ import { Priority, TaskStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { STATUS_LABELS, type TaskStatusValue } from "@/lib/constants";
+import { checkDailyTaskCap } from "@/lib/taskLimits";
 
 const VALID_STATUSES = new Set<string>(Object.values(TaskStatus));
 const VALID_PRIORITIES = new Set<string>(Object.values(Priority));
@@ -222,6 +223,32 @@ export async function PATCH(
         body.projectId !== existing.projectId
       ) {
         data.project = { connect: { id: body.projectId } };
+      }
+
+      // Enforce daily max cap when assignee or dueDate changes
+      const targetAssigneeId =
+        typeof body.assigneeId === "string" ? body.assigneeId : existing.assigneeId;
+      const targetDueDate =
+        data.dueDate !== undefined
+          ? (data.dueDate as Date | null)
+          : existing.dueDate;
+      if (
+        targetAssigneeId !== existing.assigneeId ||
+        data.dueDate !== undefined
+      ) {
+        const capCheck = await checkDailyTaskCap({
+          assigneeId: targetAssigneeId,
+          targetDate: targetDueDate ?? existing.createdAt,
+          excludeTaskId: existing.id,
+        });
+        if (!capCheck.allowed) {
+          return NextResponse.json(
+            {
+              error: `Daily task cap reached: assignee already has ${capCheck.count} tasks on that date (maximum ${capCheck.max} per day).`,
+            },
+            { status: 400 }
+          );
+        }
       }
     }
 

@@ -644,6 +644,7 @@ export function WorkspaceShell({
             initialStatus={createTaskStatus}
             projects={projects}
             users={users}
+            tasks={tasks}
             onClose={() => setCreateTaskOpen(false)}
             onCreated={async () => {
               await refreshWorkspaceData();

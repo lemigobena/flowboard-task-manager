@@ -32,6 +32,9 @@ export const PRIORITY_LABELS: Record<PriorityValue, string> = {
   LOW: "Low",
 };
 
+export const DAILY_MIN_TASKS = 2;
+export const DAILY_MAX_TASKS = 5;
+
 export const AVATAR_COLORS = [
   "#6366f1",
   "#0ea5e9",

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Priority, TaskStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
+import { checkDailyTaskCap } from "@/lib/taskLimits";
 
 const VALID_STATUSES = new Set<string>(Object.values(TaskStatus));
 const VALID_PRIORITIES = new Set<string>(Object.values(Priority));
@@ -157,6 +158,21 @@ export async function POST(request: Request) {
     }
     if (!assignee) {
       return NextResponse.json({ error: "Assignee not found." }, { status: 404 });
+    }
+
+    const scheduledDate =
+      dueDate && !Number.isNaN(dueDate.getTime()) ? dueDate : new Date();
+    const capCheck = await checkDailyTaskCap({
+      assigneeId,
+      targetDate: scheduledDate,
+    });
+    if (!capCheck.allowed) {
+      return NextResponse.json(
+        {
+          error: `Daily task cap reached: ${assignee.name} already has ${capCheck.count} tasks on ${scheduledDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })} (maximum ${capCheck.max} per day, minimum ${capCheck.min}).`,
+        },
+        { status: 400 }
+      );
     }
 
     // Generate next issueKey like CORE-107
