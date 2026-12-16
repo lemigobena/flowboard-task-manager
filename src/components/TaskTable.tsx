@@ -1,7 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  Paperclip,
+} from "lucide-react";
 import { TASK_STATUSES, type TaskStatusValue } from "@/lib/constants";
 import type { TaskItem } from "@/types/flowboard";
 import { Avatar, PriorityBadge, StatusBadge } from "./Badges";
@@ -245,13 +251,24 @@ export function TaskTable({
                       </span>
                     </td>
                     <td className="border-b border-[var(--border-subtle)] px-3.5 py-3">
-                      <button
-                        type="button"
-                        onClick={() => onSelectTask(task)}
-                        className="text-left font-medium text-[var(--text-primary)] hover:text-[var(--brand)] hover:underline"
-                      >
-                        {task.title}
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onSelectTask(task)}
+                          className="text-left font-medium text-[var(--text-primary)] hover:text-[var(--brand)] hover:underline"
+                        >
+                          {task.title}
+                        </button>
+                        {(task._count?.attachments ?? 0) > 0 && (
+                          <span
+                            className="inline-flex items-center gap-0.5 rounded-md bg-[var(--bg-surface-muted)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--text-muted)]"
+                            title="Attached files"
+                          >
+                            <Paperclip className="h-3 w-3" aria-hidden="true" />
+                            {task._count?.attachments}
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="whitespace-nowrap border-b border-[var(--border-subtle)] px-3.5 py-3">
                       <div className="flex items-center gap-2">

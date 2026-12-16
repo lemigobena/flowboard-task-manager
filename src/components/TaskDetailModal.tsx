@@ -5,12 +5,19 @@ import {
   Calendar,
   CheckSquare,
   Clock,
+  Download,
   Edit3,
+  ExternalLink,
+  FileCode2,
+  FileText,
+  Image as ImageIcon,
   Lock,
   MessageSquare,
+  Paperclip,
   Plus,
   Send,
   Trash2,
+  UploadCloud,
 } from "lucide-react";
 import {
   TASK_PRIORITIES,
@@ -18,12 +25,14 @@ import {
   type PriorityValue,
   type TaskStatusValue,
 } from "@/lib/constants";
+import { formatFileSize, getFileCategory } from "@/lib/files";
 import type { ProjectSummary, TaskItem, UserSummary } from "@/types/flowboard";
 import { Avatar, PriorityBadge, StatusBadge } from "./Badges";
 import { NativeDialog } from "./NativeDialog";
 
 interface TaskDetailModalProps {
   taskId: string | null;
+  currentUserId: string;
   isAdmin: boolean;
   projects: ProjectSummary[];
   users: UserSummary[];
@@ -33,6 +42,7 @@ interface TaskDetailModalProps {
 
 function TaskDetailContent({
   taskId,
+  currentUserId,
   isAdmin,
   projects,
   users,
@@ -41,6 +51,7 @@ function TaskDetailContent({
   onLoadedMeta,
 }: {
   taskId: string;
+  currentUserId: string;
   isAdmin: boolean;
   projects: ProjectSummary[];
   users: UserSummary[];
@@ -53,6 +64,8 @@ function TaskDetailContent({
   const [commentBody, setCommentBody] = useState("");
   const [postingComment, setPostingComment] = useState(false);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
+  const [uploadingFiles, setUploadingFiles] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
 
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -236,6 +249,50 @@ function TaskDetailContent({
     if (res.ok) {
       onClose();
       await onTaskUpdated();
+    }
+  }
+
+  async function handleUploadFiles(fileList: FileList | File[]) {
+    if (!task) return;
+    const files = Array.from(fileList);
+    if (files.length === 0) return;
+
+    setErrorMsg(null);
+    setUploadingFiles(true);
+    try {
+      const fd = new FormData();
+      for (const f of files) {
+        fd.append("files", f);
+      }
+      const res = await fetch(`/api/tasks/${task.id}/attachments`, {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error ?? "Failed to upload file(s).");
+        return;
+      }
+      await reloadCurrentTask(task.id);
+      await onTaskUpdated();
+    } catch {
+      setErrorMsg("Network error while uploading files.");
+    } finally {
+      setUploadingFiles(false);
+    }
+  }
+
+  async function handleDeleteAttachment(attachmentId: string) {
+    if (!task) return;
+    const res = await fetch(`/api/attachments/${attachmentId}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      await reloadCurrentTask(task.id);
+      await onTaskUpdated();
+    } else {
+      const data = await res.json().catch(() => ({}));
+      setErrorMsg(data.error ?? "Could not delete file.");
     }
   }
 
@@ -556,6 +613,150 @@ function TaskDetailContent({
               )}
             </section>
 
+            {/* Uploaded Files & Attachments Section */}
+            <section className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
+                  Files &amp; Attachments ({task.attachments?.length ?? 0})
+                </h2>
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  Max 5 MB / file
+                </span>
+              </div>
+
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragActive(true);
+                }}
+                onDragLeave={() => setDragActive(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragActive(false);
+                  if (e.dataTransfer.files.length > 0) {
+                    handleUploadFiles(e.dataTransfer.files);
+                  }
+                }}
+                className={`rounded-xl border border-dashed p-3.5 transition ${
+                  dragActive
+                    ? "border-[var(--brand)] bg-[var(--brand-soft)]"
+                    : "border-[var(--border-strong)] bg-[var(--bg-surface-muted)]"
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                    <UploadCloud
+                      className="h-4 w-4 text-[var(--brand)] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {uploadingFiles
+                        ? "Uploading to Neon PostgreSQL..."
+                        : "Drag & drop files here or choose from your device"}
+                    </span>
+                  </div>
+                  <label
+                    htmlFor="task-detail-file-upload"
+                    className="cursor-pointer rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-surface-muted)]"
+                  >
+                    {uploadingFiles ? "Uploading..." : "Upload File"}
+                  </label>
+                  <input
+                    id="task-detail-file-upload"
+                    type="file"
+                    multiple
+                    disabled={uploadingFiles}
+                    onChange={(e) => {
+                      if (e.target.files) {
+                        handleUploadFiles(e.target.files);
+                      }
+                      e.target.value = "";
+                    }}
+                    className="visually-hidden"
+                  />
+                </div>
+              </div>
+
+              {(task.attachments ?? []).length === 0 ? (
+                <p className="text-xs text-[var(--text-muted)]">
+                  No files uploaded to this task yet.
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {(task.attachments ?? []).map((file) => {
+                    const cat = getFileCategory(file.mimeType, file.fileName);
+                    const canDelete =
+                      isAdmin || file.uploadedById === currentUserId;
+                    return (
+                      <li
+                        key={file.id}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3 py-2"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--brand)]">
+                            {cat === "image" ? (
+                              <ImageIcon className="h-4 w-4" aria-hidden="true" />
+                            ) : cat === "code" ? (
+                              <FileCode2 className="h-4 w-4" aria-hidden="true" />
+                            ) : (
+                              <FileText className="h-4 w-4" aria-hidden="true" />
+                            )}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                              {file.fileName}
+                            </p>
+                            <p className="text-[11px] text-[var(--text-muted)]">
+                              {formatFileSize(file.sizeBytes)} &middot;{" "}
+                              {file.uploadedBy.name} &middot;{" "}
+                              {new Date(file.createdAt).toLocaleDateString(
+                                "en-US",
+                                { month: "short", day: "numeric" }
+                              )}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          <a
+                            href={`/api/attachments/${file.id}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`Open ${file.fileName}`}
+                            title="Open file"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                          <a
+                            href={`/api/attachments/${file.id}?download=1`}
+                            download={file.fileName}
+                            aria-label={`Download ${file.fileName}`}
+                            title="Download file"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+                          >
+                            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                          {canDelete && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteAttachment(file.id)}
+                              aria-label={`Delete ${file.fileName}`}
+                              title="Delete file"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-red-600"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+
             <section className="space-y-3">
               <h2 className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
@@ -757,6 +958,7 @@ function TaskDetailContent({
 
 export function TaskDetailModal({
   taskId,
+  currentUserId,
   isAdmin,
   projects,
   users,
@@ -783,6 +985,7 @@ export function TaskDetailModal({
         <TaskDetailContent
           key={taskId}
           taskId={taskId}
+          currentUserId={currentUserId}
           isAdmin={isAdmin}
           projects={projects}
           users={users}

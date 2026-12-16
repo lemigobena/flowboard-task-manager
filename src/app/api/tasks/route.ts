@@ -69,7 +69,7 @@ export async function GET(request: Request) {
         orderBy: { createdAt: "asc" },
       },
       _count: {
-        select: { comments: true },
+        select: { comments: true, attachments: true },
       },
     },
   });
@@ -218,7 +218,7 @@ export async function POST(request: Request) {
         },
         createdBy: { select: { id: true, name: true, email: true } },
         subtasks: { orderBy: { createdAt: "asc" } },
-        _count: { select: { comments: true } },
+        _count: { select: { comments: true, attachments: true } },
       },
     });
 

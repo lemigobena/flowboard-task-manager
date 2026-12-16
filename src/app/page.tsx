@@ -49,7 +49,7 @@ async function WorkspaceLoader() {
           orderBy: { createdAt: "asc" },
         },
         _count: {
-          select: { comments: true },
+          select: { comments: true, attachments: true },
         },
       },
     }),

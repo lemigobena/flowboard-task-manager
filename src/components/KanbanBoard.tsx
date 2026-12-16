@@ -6,6 +6,7 @@ import {
   Calendar,
   CheckSquare,
   MessageSquare,
+  Paperclip,
   Plus,
 } from "lucide-react";
 import { TASK_STATUSES, type TaskStatusValue } from "@/lib/constants";
@@ -253,6 +254,18 @@ export function KanbanBoard({
                                 aria-hidden="true"
                               />
                               {task._count?.comments}
+                            </span>
+                          )}
+                          {(task._count?.attachments ?? 0) > 0 && (
+                            <span
+                              className="inline-flex items-center gap-1 text-[11px]"
+                              title="Uploaded files"
+                            >
+                              <Paperclip
+                                className="h-3 w-3"
+                                aria-hidden="true"
+                              />
+                              {task._count?.attachments}
                             </span>
                           )}
                           <span

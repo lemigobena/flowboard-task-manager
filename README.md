@@ -8,7 +8,10 @@ A full-stack project management platform built with **Next.js (App Router)**, **
 - **Trello & Jira Workspace**:
   - **Kanban Board** with 5 workflow columns (`Backlog`, `To Do`, `In Progress`, `In Review`, `Done`), drag-and-drop transitions, accessible status selectors, story points, priority badges, due-date alerts, and subtask progress bars.
   - **Sortable List View** with multi-column sorting (`Key`, `Task`, `Status`, `Priority`, `Points`, `Due Date`, `Assignee`).
-  - **Task Detail Inspector** using native `<dialog>` with subtask checklists, discussion threads, and activity history.
+  - **Task Detail Inspector** using native `<dialog>` with subtask checklists, file uploads, discussion threads, and activity history.
+- **Task File Uploads & Dedicated Files Tab**:
+  - Upload files directly when creating tasks or inside any task card (drag-and-drop or file picker, persisted in Neon PostgreSQL).
+  - Dedicated **Uploaded Files** tab listing all accessible files across tasks with search, project/type filtering, inline image/PDF preview, download, and deletion controls.
 - **Personal & Team Analytics Dashboard**:
   - Real-time KPIs (Completion Rate, Story Points Delivered, On-Time Delivery Rate, Overdue Count).
   - 6-week velocity chart, status breakdown, priority execution, and upcoming/overdue deadline queue.

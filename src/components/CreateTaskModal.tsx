@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Paperclip, Plus, Trash2, Upload } from "lucide-react";
+import { formatFileSize } from "@/lib/files";
 import {
   TASK_PRIORITIES,
   TASK_STATUSES,
@@ -47,6 +48,7 @@ function CreateTaskForm({
   const [labelsText, setLabelsText] = useState("");
   const [subtasks, setSubtasks] = useState<string[]>([]);
   const [subtaskDraft, setSubtaskDraft] = useState("");
+  const [queuedFiles, setQueuedFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -87,6 +89,30 @@ function CreateTaskForm({
         setError(data.error ?? "Failed to create task.");
         setSubmitting(false);
         return;
+      }
+
+      if (queuedFiles.length > 0 && data.task?.id) {
+        const fd = new FormData();
+        for (const f of queuedFiles) {
+          fd.append("files", f);
+        }
+        const uploadRes = await fetch(
+          `/api/tasks/${data.task.id}/attachments`,
+          {
+            method: "POST",
+            body: fd,
+          }
+        );
+        if (!uploadRes.ok) {
+          const uploadErr = await uploadRes.json().catch(() => ({}));
+          setError(
+            uploadErr.error ??
+              "Task created, but one or more files failed to upload."
+          );
+          setSubmitting(false);
+          await onCreated();
+          return;
+        }
       }
 
       setSubmitting(false);
@@ -303,6 +329,60 @@ function CreateTaskForm({
                   aria-label={`Remove subtask ${st}`}
                   onClick={() =>
                     setSubtasks((prev) => prev.filter((_, i) => i !== idx))
+                  }
+                  className="text-[var(--text-muted)] hover:text-red-600"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {/* Attachments Upload (optional) */}
+      <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-3.5">
+        <label
+          htmlFor="create-task-files"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]"
+        >
+          <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
+          Attach Files (optional, max 5 MB each)
+        </label>
+        <div className="flex items-center gap-2">
+          <input
+            id="create-task-files"
+            type="file"
+            multiple
+            onChange={(e) => {
+              const selected = Array.from(e.target.files ?? []);
+              if (selected.length > 0) {
+                setQueuedFiles((prev) => [...prev, ...selected]);
+              }
+              e.target.value = "";
+            }}
+            className="block w-full text-xs text-[var(--text-secondary)] file:mr-3 file:rounded-lg file:border file:border-[var(--border-strong)] file:bg-[var(--bg-surface)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[var(--text-primary)] hover:file:bg-[var(--bg-surface-muted)]"
+          />
+        </div>
+        {queuedFiles.length > 0 && (
+          <ul className="space-y-1 pt-1">
+            {queuedFiles.map((f, idx) => (
+              <li
+                key={`${f.name}-${idx}`}
+                className="flex items-center justify-between gap-2 rounded-lg bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs"
+              >
+                <span className="inline-flex items-center gap-1.5 truncate">
+                  <Upload className="h-3 w-3 shrink-0 text-[var(--brand)]" aria-hidden="true" />
+                  <span className="truncate font-medium">{f.name}</span>
+                  <span className="text-[11px] text-[var(--text-muted)]">
+                    ({formatFileSize(f.size)})
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  aria-label={`Remove file ${f.name}`}
+                  onClick={() =>
+                    setQueuedFiles((prev) => prev.filter((_, i) => i !== idx))
                   }
                   className="text-[var(--text-muted)] hover:text-red-600"
                 >

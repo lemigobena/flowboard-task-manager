@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   BarChart3,
+  FolderOpen,
   FolderPlus,
   Kanban,
   ListTodo,
@@ -28,12 +29,13 @@ import { AnalyticsDashboard } from "./AnalyticsDashboard";
 import { Avatar } from "./Badges";
 import { CreateProjectModal } from "./CreateProjectModal";
 import { CreateTaskModal } from "./CreateTaskModal";
+import { FilesTab } from "./FilesTab";
 import { KanbanBoard } from "./KanbanBoard";
 import { TaskDetailModal } from "./TaskDetailModal";
 import { TaskTable } from "./TaskTable";
 import { ThemeToggle } from "./ThemeToggle";
 
-type ActiveView = "board" | "list" | "analytics" | "ratings";
+type ActiveView = "board" | "list" | "files" | "analytics" | "ratings";
 
 interface WorkspaceShellProps {
   currentUser: UserSummary;
@@ -183,6 +185,7 @@ export function WorkspaceShell({
   }[] = [
     { id: "board", label: isAdmin ? "Workspace Board" : "My Kanban Board", Icon: Kanban },
     { id: "list", label: isAdmin ? "All Tasks List" : "My Task List", Icon: ListTodo },
+    { id: "files", label: "Uploaded Files", Icon: FolderOpen },
     { id: "analytics", label: "Task Analytics", Icon: BarChart3 },
     ...(isAdmin
       ? [{ id: "ratings" as const, label: "Team & Ratings", Icon: Star, adminOnly: true }]
@@ -267,7 +270,7 @@ export function WorkspaceShell({
               type="button"
               onClick={() => {
                 setProjectFilter("ALL");
-                if (view === "analytics" || view === "ratings") setView("board");
+                if (view !== "board" && view !== "list") setView("board");
                 setMobileMenuOpen(false);
               }}
               className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition ${
@@ -288,7 +291,7 @@ export function WorkspaceShell({
                 type="button"
                 onClick={() => {
                   setProjectFilter(p.id);
-                  if (view === "analytics" || view === "ratings")
+                  if (view !== "board" && view !== "list")
                     setView("board");
                   setMobileMenuOpen(false);
                 }}
@@ -594,6 +597,18 @@ export function WorkspaceShell({
             />
           )}
 
+          {view === "files" && (
+            <FilesTab
+              currentUserId={currentUser.id}
+              isAdmin={isAdmin}
+              tasks={tasks}
+              projects={projects}
+              refreshSignal={refreshSignal}
+              onSelectTaskId={(id) => setSelectedTaskId(id)}
+              onFilesChanged={refreshWorkspaceData}
+            />
+          )}
+
           {view === "analytics" && (
             <AnalyticsDashboard
               isAdmin={isAdmin}
@@ -617,6 +632,7 @@ export function WorkspaceShell({
       {/* Dialogs */}
       <TaskDetailModal
         taskId={selectedTaskId}
+        currentUserId={currentUser.id}
         isAdmin={isAdmin}
         projects={projects}
         users={users}

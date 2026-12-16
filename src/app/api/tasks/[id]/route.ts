@@ -54,6 +54,26 @@ export async function GET(
           actor: { select: { id: true, name: true, avatarColor: true } },
         },
       },
+      attachments: {
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          fileName: true,
+          mimeType: true,
+          sizeBytes: true,
+          taskId: true,
+          uploadedById: true,
+          createdAt: true,
+          uploadedBy: {
+            select: {
+              id: true,
+              name: true,
+              role: true,
+              avatarColor: true,
+            },
+          },
+        },
+      },
     },
   });
 
@@ -233,7 +253,7 @@ export async function PATCH(
         },
         createdBy: { select: { id: true, name: true, email: true } },
         subtasks: { orderBy: { createdAt: "asc" } },
-        _count: { select: { comments: true } },
+        _count: { select: { comments: true, attachments: true } },
       },
     });
 

@@ -54,6 +54,34 @@ export interface ActivityItem {
   };
 }
 
+export interface AttachmentItem {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  taskId: string;
+  uploadedById: string;
+  createdAt: string;
+  uploadedBy: {
+    id: string;
+    name: string;
+    role: "ADMIN" | "MEMBER";
+    avatarColor: string;
+  };
+  task?: {
+    id: string;
+    issueKey: string;
+    title: string;
+    status: TaskStatusValue;
+    project: {
+      id: string;
+      key: string;
+      name: string;
+      color: string;
+    };
+  };
+}
+
 export interface TaskItem {
   id: string;
   issueKey: string;
@@ -86,9 +114,11 @@ export interface TaskItem {
   subtasks: SubtaskItem[];
   _count?: {
     comments: number;
+    attachments?: number;
   };
   comments?: CommentItem[];
   activities?: ActivityItem[];
+  attachments?: AttachmentItem[];
 }
 
 export interface RatingItem {
