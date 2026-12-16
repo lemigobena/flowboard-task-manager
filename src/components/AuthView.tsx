@@ -9,31 +9,52 @@ type AuthMode = "login" | "register";
 
 const DEMO_ACCOUNTS = [
   {
-    label: "Workspace Admin",
+    label: "PM & Developer Web (Admin)",
     name: "Lemi Gobena",
-    email: "admin@flowboard.app",
-    pass: "Admin@1234",
+    email: "lemi@safar.app",
+    pass: "lemi123",
     role: "ADMIN" as const,
   },
   {
-    label: "Frontend Engineer",
-    name: "Alex Rivera",
-    email: "alex@flowboard.app",
-    pass: "Member@1234",
+    label: "Web Lead · Station Operator",
+    name: "Olit Oljira",
+    email: "olit@safar.app",
+    pass: "olit123",
     role: "MEMBER" as const,
   },
   {
-    label: "Backend Engineer",
-    name: "Maya Chen",
-    email: "maya@flowboard.app",
-    pass: "Member@1234",
+    label: "Quality & Docs · Station Manager",
+    name: "Bekalu Addisu",
+    email: "bekalu@safar.app",
+    pass: "bekalu123",
     role: "MEMBER" as const,
   },
   {
-    label: "Product Designer",
-    name: "Jordan Okafor",
-    email: "jordan@flowboard.app",
-    pass: "Member@1234",
+    label: "Back End Lead · Regional Manager",
+    name: "Hire Bikila",
+    email: "hire@safar.app",
+    pass: "hire123",
+    role: "MEMBER" as const,
+  },
+  {
+    label: "Test & Security · Federal Manager",
+    name: "Abel Tezare",
+    email: "abel@safar.app",
+    pass: "abel123",
+    role: "MEMBER" as const,
+  },
+  {
+    label: "Mobile Lead · Passenger Mobile",
+    name: "Misganaw Habtamu",
+    email: "misganaw@safar.app",
+    pass: "misganaw123",
+    role: "MEMBER" as const,
+  },
+  {
+    label: "Req & Analysis · Driver Mobile",
+    name: "Fita Alemayehu",
+    email: "fita@safar.app",
+    pass: "fita123",
     role: "MEMBER" as const,
   },
 ];
@@ -238,14 +259,14 @@ export function AuthView() {
                     name="password"
                     type={showPassword ? "text" : "password"}
                     required
-                    minLength={mode === "register" ? 8 : undefined}
+                    minLength={mode === "register" ? 6 : undefined}
                     autoComplete={
                       mode === "login" ? "current-password" : "new-password"
                     }
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={
-                      mode === "register" ? "At least 8 characters" : ""
+                      mode === "register" ? "At least 6 characters" : ""
                     }
                     className="fb-input w-full py-2 pl-3 pr-10 text-sm"
                   />
@@ -264,7 +285,7 @@ export function AuthView() {
                   </button>
                 </div>
                 <span className="fb-error-msg">
-                  Password must be at least 8 characters.
+                  Password must be at least 6 characters.
                 </span>
               </div>
 

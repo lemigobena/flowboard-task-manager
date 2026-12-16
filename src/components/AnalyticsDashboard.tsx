@@ -276,6 +276,71 @@ export function AnalyticsDashboard({
         </div>
       </section>
 
+      {/* Sprint / Phase Progress Breakdown */}
+      {activeStats.projectBreakdown.length > 0 && (
+        <section
+          aria-label="Sprint and phase completion"
+          className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                Sprint &amp; Phase Completion
+              </h3>
+              <p className="text-xs text-[var(--text-muted)]">
+                Figma UI/UX, Frontend &amp; Cross-Check, and Backend API sprint progress
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-3">
+            {activeStats.projectBreakdown.map((proj) => {
+              const pct =
+                proj.total > 0 ? Math.round((proj.done / proj.total) * 100) : 0;
+              return (
+                <div
+                  key={proj.id}
+                  className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-3.5 space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)] min-w-0">
+                      <span
+                        className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
+                        style={{ backgroundColor: proj.color }}
+                        aria-hidden="true"
+                      />
+                      <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                        {proj.key}
+                      </span>
+                      <span className="truncate">{proj.name}</span>
+                    </span>
+                    <span className="shrink-0 font-mono text-xs font-bold tabular-nums text-[var(--text-primary)]">
+                      {pct}%
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-surface)]">
+                    <div
+                      className="h-full rounded-full transition-all"
+                      style={{
+                        width: `${pct}%`,
+                        backgroundColor:
+                          pct === 100 ? "#10b981" : proj.color,
+                      }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] tabular-nums">
+                    <span>
+                      {proj.done} of {proj.total} tasks done
+                    </span>
+                    <span>{proj.total - proj.done} remaining</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Charts Row: 6-Week Velocity + Status Breakdown */}
       <div className="grid gap-4 lg:grid-cols-12">
         {/* Weekly Velocity SVG Bar Chart */}
@@ -519,12 +584,12 @@ export function AnalyticsDashboard({
           </div>
 
           {p.overdueTasks.length === 0 && p.upcomingTasks.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[var(--border-subtle)] p-8 text-center text-sm text-[var(--text-muted)]">
+            <div className="rounded-md border border-dashed border-[var(--border-subtle)] p-8 text-center text-sm text-[var(--text-muted)]">
               You have no overdue or imminent tasks right now. Great pace!
             </div>
           ) : (
-            <div className="space-y-2.5">
-              {p.overdueTasks.map((t) => (
+            <div className="space-y-2">
+              {p.overdueTasks.slice(0, 8).map((t) => (
                 <button
                   key={t.id}
                   type="button"
@@ -563,17 +628,17 @@ export function AnalyticsDashboard({
                 </button>
               ))}
 
-              {p.upcomingTasks.map((t) => (
+              {p.upcomingTasks.slice(0, 8).map((t) => (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => onSelectTaskId(t.id)}
-                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-4 py-3 text-left transition hover:border-[var(--brand)]"
+                  className="flex w-full items-center justify-between gap-3 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3.5 py-2.5 text-left transition hover:border-[var(--brand)]"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <Clock
-                        className="h-4 w-4 shrink-0 text-amber-500"
+                        className="h-3.5 w-3.5 shrink-0 text-amber-500"
                         aria-hidden="true"
                       />
                       <span className="font-mono text-xs font-semibold text-[var(--text-muted)]">
@@ -581,7 +646,7 @@ export function AnalyticsDashboard({
                       </span>
                       <StatusBadge status={t.status} />
                     </div>
-                    <p className="mt-1 truncate text-sm font-semibold text-[var(--text-primary)]">
+                    <p className="mt-1 truncate text-sm font-medium text-[var(--text-primary)]">
                       {t.title}
                     </p>
                   </div>
@@ -599,6 +664,11 @@ export function AnalyticsDashboard({
                   </div>
                 </button>
               ))}
+              {p.upcomingTasks.length > 8 && (
+                <p className="pt-1 text-center text-xs text-[var(--text-muted)]">
+                  Showing next 8 of {p.upcomingTasks.length} tasks scheduled over the next 7 days.
+                </p>
+              )}
             </div>
           )}
         </section>

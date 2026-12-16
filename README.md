@@ -37,11 +37,16 @@ A full-stack project management platform built with **Next.js (App Router)**, **
    npm run dev
    ```
 
-## Demo Accounts (Seeded)
+## Team Accounts (SAFAR Group 15)
 
-| Role | Name | Email | Password |
-| :--- | :--- | :--- | :--- |
-| `ADMIN` (Sole Task Author & Rater) | Lemi Gobena | `admin@flowboard.app` | `Admin@1234` |
-| `MEMBER` | Alex Rivera | `alex@flowboard.app` | `Member@1234` |
-| `MEMBER` | Maya Chen | `maya@flowboard.app` | `Member@1234` |
-| `MEMBER` | Jordan Okafor | `jordan@flowboard.app` | `Member@1234` |
+| Role | Name | Email | Password | Portal / Module |
+| :--- | :--- | :--- | :--- | :--- |
+| `ADMIN` (Sole Task Author & Rater) | Lemi Gobena | `lemi@safar.app` | `lemi123` | Developer Web & Admin |
+| `MEMBER` | Olit Oljira | `olit@safar.app` | `olit123` | Station Operator Web |
+| `MEMBER` | Bekalu Addisu | `bekalu@safar.app` | `bekalu123` | Station Manager Web |
+| `MEMBER` | Hire Bikila | `hire@safar.app` | `hire123` | Regional Manager Web |
+| `MEMBER` | Abel Tezare | `abel@safar.app` | `abel123` | Federal Manager Web |
+| `MEMBER` | Misganaw Habtamu | `misganaw@safar.app` | `misganaw123` | Passenger Mobile |
+| `MEMBER` | Fita Alemayehu | `fita@safar.app` | `fita123` | Driver Mobile |
+
+All users can update their password anytime via the **Change Password** dialog (`POST /api/auth/change-password`).

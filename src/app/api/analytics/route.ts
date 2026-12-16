@@ -253,6 +253,31 @@ export async function GET() {
       storyPoints: number;
     }[] = [];
 
+    const teamProjectMap = new Map<
+      string,
+      {
+        id: string;
+        key: string;
+        name: string;
+        color: string;
+        total: number;
+        done: number;
+      }
+    >();
+    for (const t of allTasks) {
+      const existing = teamProjectMap.get(t.project.id) ?? {
+        id: t.project.id,
+        key: t.project.key,
+        name: t.project.name,
+        color: t.project.color,
+        total: 0,
+        done: 0,
+      };
+      existing.total += 1;
+      if (t.status === "DONE") existing.done += 1;
+      teamProjectMap.set(t.project.id, existing);
+    }
+
     for (let i = 5; i >= 0; i--) {
       const weekStart = new Date(currentWeekStart);
       weekStart.setDate(weekStart.getDate() - i * 7);
@@ -282,6 +307,7 @@ export async function GET() {
       avgTeamRating: teamAvgRating,
       statusBreakdown: teamStatusBreakdown,
       priorityBreakdown: teamPriorityBreakdown,
+      projectBreakdown: Array.from(teamProjectMap.values()),
       weeklyVelocity: teamWeeklyVelocity,
     };
   }

@@ -245,6 +245,14 @@ export interface AnalyticsResponse {
       count: number;
       doneCount: number;
     }[];
+    projectBreakdown: {
+      id: string;
+      key: string;
+      name: string;
+      color: string;
+      total: number;
+      done: number;
+    }[];
     weeklyVelocity: {
       label: string;
       completedTasks: number;

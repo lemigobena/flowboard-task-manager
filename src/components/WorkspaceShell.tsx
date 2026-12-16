@@ -7,6 +7,7 @@ import {
   FolderOpen,
   FolderPlus,
   Kanban,
+  KeyRound,
   ListTodo,
   Lock,
   LogOut,
@@ -27,6 +28,7 @@ import type { ProjectSummary, TaskItem, UserSummary } from "@/types/flowboard";
 import { AdminRatingsHub } from "./AdminRatingsHub";
 import { AnalyticsDashboard } from "./AnalyticsDashboard";
 import { Avatar } from "./Badges";
+import { ChangePasswordModal } from "./ChangePasswordModal";
 import { CreateProjectModal } from "./CreateProjectModal";
 import { CreateTaskModal } from "./CreateTaskModal";
 import { FilesTab } from "./FilesTab";
@@ -72,6 +74,7 @@ export function WorkspaceShell({
   const [createTaskStatus, setCreateTaskStatus] =
     useState<TaskStatusValue>("TODO");
   const [createProjectOpen, setCreateProjectOpen] = useState(false);
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
 
   // Signals & Toast
   const [refreshSignal, setRefreshSignal] = useState(0);
@@ -342,15 +345,26 @@ export function WorkspaceShell({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            aria-label="Sign out"
-            title="Sign out"
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-[var(--text-muted)] transition hover:bg-[var(--bg-surface-muted)] hover:text-red-600"
-          >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
-          </button>
+          <div className="flex items-center gap-0.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setChangePasswordOpen(true)}
+              aria-label="Change password"
+              title="Change password"
+              className="inline-flex h-7 w-7 items-center justify-center rounded text-[var(--text-muted)] transition hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]"
+            >
+              <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Sign out"
+              title="Sign out"
+              className="inline-flex h-7 w-7 items-center justify-center rounded text-[var(--text-muted)] transition hover:bg-[var(--bg-surface-muted)] hover:text-red-600"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -608,6 +622,13 @@ export function WorkspaceShell({
       </div>
 
       {/* Dialogs */}
+      <ChangePasswordModal
+        open={changePasswordOpen}
+        userEmail={currentUser.email}
+        onClose={() => setChangePasswordOpen(false)}
+        onSuccess={() => showToast("Password updated successfully.")}
+      />
+
       <TaskDetailModal
         taskId={selectedTaskId}
         currentUserId={currentUser.id}
