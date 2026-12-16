@@ -844,8 +844,24 @@ async function main() {
     },
   });
 
-  // Daily counts strictly between min 2 and max 5 per day per user (sum = 25 per week)
-  const DAILY_CAP_PATTERN = [2, 4, 5, 3, 4, 2, 5];
+  // Exact target totals:
+  // - FIG (IN_REVIEW, Dec 2–8): 27 tasks total (Lemi 3, 6 teammates x 4 = 27)
+  // - FE  (TODO,      Dec 9–15): 52 tasks total (first 3 get 8, next 4 get 7 = 52; includes peer cross-checks)
+  // - API (BACKLOG,   Dec 16–22): 71 tasks total (Hire Back End Lead 11, other 6 x 10 = 71)
+  // Every scheduled day for any user has between 2 and 5 tasks (min 2, max 5).
+  const FIG_COUNTS = [3, 4, 4, 4, 4, 4, 4]; // sum = 27
+  const FE_COUNTS = [8, 8, 8, 7, 7, 7, 7]; // sum = 52
+  const API_COUNTS = [10, 10, 10, 11, 10, 10, 10]; // sum = 71 (Hire = idx 3 gets 11)
+
+  function splitIntoDays(total: number): number[] {
+    if (total === 3) return [3];
+    if (total === 4) return [2, 2];
+    if (total === 7) return [4, 3];
+    if (total === 8) return [4, 4];
+    if (total === 10) return [4, 3, 3];
+    if (total === 11) return [4, 4, 3];
+    return [total];
+  }
 
   const taskRows: Prisma.TaskCreateManyInput[] = [];
   let figCounter = 100;
@@ -863,19 +879,14 @@ async function main() {
   for (let uIdx = 0; uIdx < TEAM_PLANS.length; uIdx++) {
     const plan = TEAM_PLANS[uIdx];
     const assignee = userMap.get(plan.key)!;
-    if (
-      plan.figmaTasks.length < 28 ||
-      plan.frontendTasks.length < 28 ||
-      plan.apiTasks.length < 28
-    ) {
-      throw new Error(`Expected >= 28 tasks per phase for ${plan.name}`);
-    }
 
-    // Phase 1: Figma (Days -14..-8, 2-5 tasks/day, ALL IN_REVIEW)
+    // Phase 1: Figma (Dec 2–8, IN_REVIEW)
+    const figTotal = FIG_COUNTS[uIdx];
+    const figDays = splitIntoDays(figTotal);
     let figCursor = 0;
-    for (let dayIdx = 0; dayIdx < 7; dayIdx++) {
-      const offset = -14 + dayIdx;
-      const dayCount = DAILY_CAP_PATTERN[(dayIdx + uIdx) % 7];
+    for (let d = 0; d < figDays.length; d++) {
+      const offset = -14 + ((d * 3 + uIdx) % 7);
+      const dayCount = figDays[d];
       for (let slot = 0; slot < dayCount; slot++) {
         const title = plan.figmaTasks[figCursor++];
         figCounter += 1;
@@ -884,7 +895,7 @@ async function main() {
           title,
           description: `Figma design deliverable for ${plan.portalName} (${plan.repoName}). Created per Safar UI & Design System specifications.`,
           status: TaskStatus.IN_REVIEW,
-          priority: prioritiesCycle[(figCursor + dayIdx) % prioritiesCycle.length],
+          priority: prioritiesCycle[(figCursor + d) % prioritiesCycle.length],
           storyPoints: slot === 0 ? 3 : 2,
           labels: ["figma", "ui-ux", plan.key],
           position: position++,
@@ -898,16 +909,18 @@ async function main() {
       }
     }
 
-    // Phase 2: Frontend + Peer Cross-Check (Days -7..-1, 2-5 tasks/day, ALL TODO)
-    // Always include the 21 core frontend tasks + all 4 peer cross-check tasks (indices 24..27) = 25 tasks
+    // Phase 2: Frontend + Peer Cross-Check (Dec 9–15, TODO)
+    // Always include 2 peer cross-check tasks (indices 24, 25) + core frontend tasks
+    const feTotal = FE_COUNTS[uIdx];
     const selectedFrontendTasks = [
-      ...plan.frontendTasks.slice(0, 21),
-      ...plan.frontendTasks.slice(24, 28),
+      ...plan.frontendTasks.slice(0, feTotal - 2),
+      ...plan.frontendTasks.slice(24, 26),
     ];
+    const feDays = splitIntoDays(feTotal);
     let feCursor = 0;
-    for (let dayIdx = 0; dayIdx < 7; dayIdx++) {
-      const offset = -7 + dayIdx;
-      const dayCount = DAILY_CAP_PATTERN[(dayIdx + uIdx + 2) % 7];
+    for (let d = 0; d < feDays.length; d++) {
+      const offset = -7 + ((d * 3 + uIdx) % 7);
+      const dayCount = feDays[d];
       for (let slot = 0; slot < dayCount; slot++) {
         const title = selectedFrontendTasks[feCursor++];
         const isCrossCheck = title.startsWith("Cross-check ");
@@ -942,11 +955,13 @@ async function main() {
       }
     }
 
-    // Phase 3: Backend API & Integration (Days 0..+6, 2-5 tasks/day, ALL BACKLOG)
+    // Phase 3: Backend API & Integration (Dec 16–22, BACKLOG)
+    const apiTotal = API_COUNTS[uIdx];
+    const apiDays = splitIntoDays(apiTotal);
     let apiCursor = 0;
-    for (let dayIdx = 0; dayIdx < 7; dayIdx++) {
-      const offset = dayIdx;
-      const dayCount = DAILY_CAP_PATTERN[(dayIdx + uIdx + 4) % 7];
+    for (let d = 0; d < apiDays.length; d++) {
+      const offset = (d * 2 + (uIdx % 2)) % 7;
+      const dayCount = apiDays[d];
       for (let slot = 0; slot < dayCount; slot++) {
         const title = plan.apiTasks[apiCursor++];
         apiCounter += 1;
@@ -1066,7 +1081,7 @@ async function main() {
   });
 
   console.log(
-    `Seed completed! Created 7 users, 3 projects, ${taskRows.length} tasks (175 FIG IN_REVIEW, 175 FE+CrossCheck TODO, 175 API BACKLOG; 2–5 tasks/day/user).`
+    `Seed completed! Created 7 users, 3 projects, ${taskRows.length} tasks (27 FIG IN_REVIEW, 52 FE+CrossCheck TODO, 71 API BACKLOG; 2–5 tasks/scheduled day).`
   );
 }
 
