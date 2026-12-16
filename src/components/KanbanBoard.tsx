@@ -49,11 +49,15 @@ export function KanbanBoard({
 
   return (
     <div
-      className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-5 items-start"
+      className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4 items-start"
       aria-label="Kanban task board"
     >
       {TASK_STATUSES.map((col) => {
-        const colTasks = tasks.filter((t) => t.status === col.id);
+        const colTasks = tasks.filter((t) =>
+          col.id === "TODO"
+            ? t.status === "TODO" || t.status === "BACKLOG"
+            : t.status === col.id
+        );
         const colPoints = colTasks.reduce((s, t) => s + t.storyPoints, 0);
         const isOver = dragOverCol === col.id;
 
@@ -280,7 +284,7 @@ export function KanbanBoard({
                           </label>
                           <select
                             id={`move-${task.id}`}
-                            value={task.status}
+                            value={task.status === "BACKLOG" ? "TODO" : task.status}
                             onChange={(e) =>
                               onMoveTask(
                                 task.id,

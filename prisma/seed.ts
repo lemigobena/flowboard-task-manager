@@ -393,7 +393,7 @@ async function main() {
       key: "API",
       name: "SAFAR Backend API & Integration",
       description:
-        "Next 7 Days (Dec 16–22): Safar_Backend modules, adapters, RBAC, and API wiring (Backlog).",
+        "Next 7 Days (Dec 16–22): Safar_Backend modules, adapters, RBAC, and API wiring (To Do).",
       color: "#d97706",
       createdById: admin.id,
     },
@@ -402,7 +402,7 @@ async function main() {
   // Exact target totals:
   // - FIG (IN_REVIEW, Dec 2–8): 27 tasks total (Lemi 3, 6 teammates x 4 = 27)
   // - FE  (TODO,      Dec 9–15): 52 tasks total (first 3 get 8, next 4 get 7 = 52; includes peer cross-checks)
-  // - API (BACKLOG,   Dec 16–22): 71 tasks total (Hire Back End Lead 11, other 6 x 10 = 71)
+  // - API (TODO,      Dec 16–22): 71 tasks total (Hire Back End Lead 11, other 6 x 10 = 71)
   // Every scheduled day for any user has between 2 and 5 tasks (min 2, max 5).
   const FIG_COUNTS = [3, 4, 4, 4, 4, 4, 4]; // sum = 27
   const FE_COUNTS = [8, 8, 8, 7, 7, 7, 7]; // sum = 52
@@ -509,7 +509,7 @@ async function main() {
       }
     }
 
-    // Phase 3: Backend API & Integration (Dec 16–22, BACKLOG)
+    // Phase 3: Backend API & Integration (Dec 16–22, TODO)
     const apiTotal = API_COUNTS[uIdx];
     const apiDays = splitIntoDays(apiTotal);
     let apiCursor = 0;
@@ -522,8 +522,8 @@ async function main() {
         taskRows.push({
           issueKey: `API-${apiCounter}`,
           title,
-          description: `Backend API & integration task connecting Safar_Backend to ${plan.repoName} (${plan.portalName}). Scheduled in Backlog for the next 7-day API sprint.`,
-          status: TaskStatus.BACKLOG,
+          description: `Backend API & integration task connecting Safar_Backend to ${plan.repoName} (${plan.portalName}). Scheduled in To Do for the next 7-day API sprint.`,
+          status: TaskStatus.TODO,
           priority:
             slot === 0
               ? Priority.URGENT
@@ -635,7 +635,7 @@ async function main() {
   });
 
   console.log(
-    `Seed completed! Created 7 users, 3 projects, ${taskRows.length} tasks (27 FIG IN_REVIEW, 52 FE+CrossCheck TODO, 71 API BACKLOG; 2–5 tasks/scheduled day).`
+    `Seed completed! Created 7 users, 3 projects, ${taskRows.length} tasks (27 FIG IN_REVIEW, 123 FE+API TODO; 2–5 tasks/scheduled day).`
   );
 }
 

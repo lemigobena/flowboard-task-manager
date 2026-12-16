@@ -101,10 +101,12 @@ export async function POST(request: Request) {
       typeof body.projectId === "string" ? body.projectId : "";
     const assigneeId =
       typeof body.assigneeId === "string" ? body.assigneeId : "";
-    const status =
+    const rawStatus =
       typeof body.status === "string" && VALID_STATUSES.has(body.status)
         ? (body.status as TaskStatus)
         : TaskStatus.TODO;
+    const status =
+      rawStatus === TaskStatus.BACKLOG ? TaskStatus.TODO : rawStatus;
     const priority =
       typeof body.priority === "string" && VALID_PRIORITIES.has(body.priority)
         ? (body.priority as Priority)

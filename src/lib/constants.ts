@@ -1,12 +1,11 @@
 export const TASK_STATUSES = [
-  { id: "BACKLOG", label: "Backlog", shortLabel: "Backlog" },
   { id: "TODO", label: "To Do", shortLabel: "To Do" },
   { id: "IN_PROGRESS", label: "In Progress", shortLabel: "In Progress" },
   { id: "IN_REVIEW", label: "In Review", shortLabel: "Review" },
   { id: "DONE", label: "Done", shortLabel: "Done" },
 ] as const;
 
-export type TaskStatusValue = (typeof TASK_STATUSES)[number]["id"];
+export type TaskStatusValue = (typeof TASK_STATUSES)[number]["id"] | "BACKLOG";
 
 export const TASK_PRIORITIES = [
   { id: "URGENT", label: "Urgent", weight: 4 },
@@ -18,7 +17,7 @@ export const TASK_PRIORITIES = [
 export type PriorityValue = (typeof TASK_PRIORITIES)[number]["id"];
 
 export const STATUS_LABELS: Record<TaskStatusValue, string> = {
-  BACKLOG: "Backlog",
+  BACKLOG: "To Do",
   TODO: "To Do",
   IN_PROGRESS: "In Progress",
   IN_REVIEW: "In Review",

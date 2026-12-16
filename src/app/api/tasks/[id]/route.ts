@@ -147,7 +147,9 @@ export async function PATCH(
     const activityNotes: string[] = [];
 
     if (typeof body.status === "string" && VALID_STATUSES.has(body.status)) {
-      const nextStatus = body.status as TaskStatus;
+      const parsedStatus = body.status as TaskStatus;
+      const nextStatus =
+        parsedStatus === TaskStatus.BACKLOG ? TaskStatus.TODO : parsedStatus;
       if (nextStatus !== existing.status) {
         data.status = nextStatus;
         data.completedAt =

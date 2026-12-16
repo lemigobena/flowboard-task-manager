@@ -85,7 +85,11 @@ export async function GET() {
 
   // Status breakdown
   const statusBreakdown = TASK_STATUSES.map((s) => {
-    const matches = myTasks.filter((t) => t.status === s.id);
+    const matches = myTasks.filter((t) =>
+      s.id === "TODO"
+        ? t.status === "TODO" || t.status === "BACKLOG"
+        : t.status === s.id
+    );
     return {
       status: s.id,
       label: s.label,
@@ -235,7 +239,11 @@ export async function GET() {
     const teamStatusBreakdown = TASK_STATUSES.map((s) => ({
       status: s.id,
       label: s.label,
-      count: allTasks.filter((t) => t.status === s.id).length,
+      count: allTasks.filter((t) =>
+        s.id === "TODO"
+          ? t.status === "TODO" || t.status === "BACKLOG"
+          : t.status === s.id
+      ).length,
     }));
 
     const teamPriorityBreakdown = TASK_PRIORITIES.map((p) => ({
