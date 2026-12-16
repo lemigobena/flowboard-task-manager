@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   BarChart3,
   FolderOpen,
@@ -52,7 +51,6 @@ export function WorkspaceShell({
   initialTasks,
   initialUsers,
 }: WorkspaceShellProps) {
-  const router = useRouter();
   const isAdmin = currentUser.role === "ADMIN";
 
   const [view, setView] = useState<ActiveView>("board");
@@ -147,7 +145,7 @@ export function WorkspaceShell({
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
-    router.refresh();
+    window.location.reload();
   }
 
   const filteredTasks = useMemo(() => {

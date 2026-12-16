@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Kanban } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -60,7 +59,6 @@ const DEMO_ACCOUNTS = [
 ];
 
 export function AuthView() {
-  const router = useRouter();
   const [mode, setMode] = useState<AuthMode>("login");
   const [name, setName] = useState("");
   const [jobTitle, setJobTitle] = useState("");
@@ -96,8 +94,7 @@ export function AuthView() {
         return;
       }
 
-      router.refresh();
-      setSubmitting(false);
+      window.location.reload();
     } catch {
       setError("Network error while signing in. Please try again.");
       setSubmitting(false);
@@ -123,8 +120,7 @@ export function AuthView() {
         setSubmitting(false);
         return;
       }
-      router.refresh();
-      setSubmitting(false);
+      window.location.reload();
     } catch {
       setError("Network error while signing in.");
       setSubmitting(false);
