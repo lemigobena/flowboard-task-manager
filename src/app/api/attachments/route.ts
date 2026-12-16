@@ -48,6 +48,8 @@ export async function GET(request: Request) {
       fileName: true,
       mimeType: true,
       sizeBytes: true,
+      url: true,
+      resourceType: true,
       taskId: true,
       uploadedById: true,
       createdAt: true,

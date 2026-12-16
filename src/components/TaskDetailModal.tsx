@@ -621,7 +621,7 @@ function TaskDetailContent({
                   Files &amp; Attachments ({task.attachments?.length ?? 0})
                 </h2>
                 <span className="text-[11px] text-[var(--text-muted)]">
-                  Max 5 MB / file
+                  Cloudinary &middot; Max 10 MB / file
                 </span>
               </div>
 
@@ -652,7 +652,7 @@ function TaskDetailContent({
                     />
                     <span>
                       {uploadingFiles
-                        ? "Uploading to Neon PostgreSQL..."
+                        ? "Uploading to Cloudinary..."
                         : "Drag & drop files here or choose from your device"}
                     </span>
                   </div>
@@ -720,11 +720,11 @@ function TaskDetailContent({
 
                         <div className="flex items-center gap-1 shrink-0">
                           <a
-                            href={`/api/attachments/${file.id}`}
+                            href={file.url}
                             target="_blank"
                             rel="noreferrer"
                             aria-label={`Open ${file.fileName}`}
-                            title="Open file"
+                            title="Open file on Cloudinary"
                             className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
                           >
                             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

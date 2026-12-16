@@ -59,6 +59,8 @@ export interface AttachmentItem {
   fileName: string;
   mimeType: string;
   sizeBytes: number;
+  url: string;
+  resourceType: string;
   taskId: string;
   uploadedById: string;
   createdAt: string;

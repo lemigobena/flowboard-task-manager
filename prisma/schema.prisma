@@ -144,7 +144,9 @@ model TaskAttachment {
   fileName     String
   mimeType     String
   sizeBytes    Int
-  data         Bytes
+  url          String
+  publicId     String
+  resourceType String   @default("auto")
   taskId       String
   task         Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
   uploadedById String

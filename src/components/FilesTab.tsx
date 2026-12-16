@@ -172,8 +172,8 @@ export function FilesTab({
           </h2>
           <p className="text-sm text-[var(--text-secondary)]">
             {isAdmin
-              ? "Every file attached across all tasks and projects, persisted in Neon PostgreSQL."
-              : "All files uploaded to tasks assigned to you, with instant preview and download."}
+              ? "Every file attached across all tasks and projects, hosted on Cloudinary."
+              : "All files uploaded to tasks assigned to you on Cloudinary, with instant preview and download."}
           </p>
         </div>
 
@@ -401,7 +401,7 @@ export function FilesTab({
                           {isPreviewableImage(file.mimeType) ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
-                              src={`/api/attachments/${file.id}`}
+                              src={file.url}
                               alt={file.fileName}
                               className="h-9 w-9 shrink-0 rounded-lg border border-[var(--border-subtle)] object-cover"
                             />
@@ -492,11 +492,11 @@ export function FilesTab({
                             </button>
                           )}
                           <a
-                            href={`/api/attachments/${file.id}`}
+                            href={file.url}
                             target="_blank"
                             rel="noreferrer"
                             aria-label={`Open ${file.fileName} in new tab`}
-                            title="Open in new tab"
+                            title="Open on Cloudinary"
                             className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]"
                           >
                             <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -552,7 +552,7 @@ export function FilesTab({
               <div className="flex justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={`/api/attachments/${previewFile.id}`}
+                  src={previewFile.url}
                   alt={previewFile.fileName}
                   className="max-h-[65dvh] w-auto rounded-lg object-contain"
                 />

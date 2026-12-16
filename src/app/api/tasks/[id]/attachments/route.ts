@@ -2,8 +2,9 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
+import { uploadBufferToCloudinary } from "@/lib/cloudinary";
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB per file
+const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB per file
 const MAX_FILES_PER_REQUEST = 10;
 
 export async function POST(
@@ -57,7 +58,7 @@ export async function POST(
       if (file.size > MAX_FILE_BYTES) {
         return NextResponse.json(
           {
-            error: `File "${file.name}" exceeds the 5 MB limit.`,
+            error: `File "${file.name}" exceeds the 10 MB limit.`,
           },
           { status: 400 }
         );
@@ -72,12 +73,19 @@ export async function POST(
       const arrayBuffer = await file.arrayBuffer();
       const buffer = Buffer.from(arrayBuffer);
 
+      const uploaded = await uploadBufferToCloudinary(buffer, {
+        fileName: safeName,
+        folder: `flowboard/${task.issueKey}`,
+      });
+
       const attachment = await prisma.taskAttachment.create({
         data: {
           fileName: safeName,
           mimeType: file.type || "application/octet-stream",
-          sizeBytes: buffer.length,
-          data: buffer,
+          sizeBytes: buffer.length || uploaded.bytes,
+          url: uploaded.secureUrl,
+          publicId: uploaded.publicId,
+          resourceType: uploaded.resourceType,
           taskId: task.id,
           uploadedById: user.id,
         },
@@ -86,6 +94,8 @@ export async function POST(
           fileName: true,
           mimeType: true,
           sizeBytes: true,
+          url: true,
+          resourceType: true,
           taskId: true,
           uploadedById: true,
           createdAt: true,
@@ -118,9 +128,13 @@ export async function POST(
       { status: 201 }
     );
   } catch (error) {
-    console.error("Upload attachment error:", error);
+    console.error("Cloudinary upload error:", error);
+    const message =
+      error && typeof error === "object" && "message" in error && typeof error.message === "string"
+        ? error.message
+        : "Failed to upload file(s) to Cloudinary.";
     return NextResponse.json(
-      { error: "Failed to upload file(s)." },
+      { error: `Cloudinary upload failed: ${message}` },
       { status: 500 }
     );
   }

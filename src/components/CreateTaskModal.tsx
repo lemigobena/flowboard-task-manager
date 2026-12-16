@@ -347,7 +347,7 @@ function CreateTaskForm({
           className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]"
         >
           <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
-          Attach Files (optional, max 5 MB each)
+          Attach Files (optional, Cloudinary · max 10 MB each)
         </label>
         <div className="flex items-center gap-2">
           <input

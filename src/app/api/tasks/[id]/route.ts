@@ -61,6 +61,8 @@ export async function GET(
           fileName: true,
           mimeType: true,
           sizeBytes: true,
+          url: true,
+          resourceType: true,
           taskId: true,
           uploadedById: true,
           createdAt: true,

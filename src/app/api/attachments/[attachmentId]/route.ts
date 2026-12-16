@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
+import { deleteFromCloudinary } from "@/lib/cloudinary";
 
 const SAFE_INLINE_TYPES = new Set([
   "image/png",
@@ -43,21 +44,38 @@ export async function GET(
   const { searchParams } = new URL(request.url);
   const forceDownload = searchParams.get("download") === "1";
 
-  // Never serve HTML or SVG inline from same-origin to prevent XSS
-  const canInline = !forceDownload && SAFE_INLINE_TYPES.has(attachment.mimeType);
-  const disposition = canInline ? "inline" : "attachment";
-  const encodedName = encodeURIComponent(attachment.fileName);
+  try {
+    const upstream = await fetch(attachment.url);
+    if (!upstream.ok) {
+      return NextResponse.json(
+        { error: "Unable to retrieve file from Cloudinary." },
+        { status: 502 }
+      );
+    }
 
-  return new NextResponse(Buffer.from(attachment.data), {
-    status: 200,
-    headers: {
-      "Content-Type": attachment.mimeType || "application/octet-stream",
-      "Content-Length": String(attachment.sizeBytes),
-      "Content-Disposition": `${disposition}; filename="${attachment.fileName.replace(/"/g, "")}"; filename*=UTF-8''${encodedName}`,
-      "X-Content-Type-Options": "nosniff",
-      "Cache-Control": "private, max-age=60",
-    },
-  });
+    const arrayBuffer = await upstream.arrayBuffer();
+    const canInline =
+      !forceDownload && SAFE_INLINE_TYPES.has(attachment.mimeType);
+    const disposition = canInline ? "inline" : "attachment";
+    const encodedName = encodeURIComponent(attachment.fileName);
+
+    return new NextResponse(Buffer.from(arrayBuffer), {
+      status: 200,
+      headers: {
+        "Content-Type": attachment.mimeType || "application/octet-stream",
+        "Content-Length": String(arrayBuffer.byteLength),
+        "Content-Disposition": `${disposition}; filename="${attachment.fileName.replace(/"/g, "")}"; filename*=UTF-8''${encodedName}`,
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, max-age=60",
+      },
+    });
+  } catch (error) {
+    console.error("Cloudinary proxy error:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch file from Cloudinary." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function DELETE(
@@ -81,12 +99,17 @@ export async function DELETE(
     return NextResponse.json({ error: "File not found." }, { status: 404 });
   }
 
-  // Only Admin or the original uploader can delete an attachment
   if (user.role !== "ADMIN" && attachment.uploadedById !== user.id) {
     return NextResponse.json(
       { error: "Forbidden: only the Admin or the uploader can delete this file." },
       { status: 403 }
     );
+  }
+
+  try {
+    await deleteFromCloudinary(attachment.publicId, attachment.resourceType);
+  } catch (err) {
+    console.warn("Cloudinary delete warning:", err);
   }
 
   await prisma.$transaction([
