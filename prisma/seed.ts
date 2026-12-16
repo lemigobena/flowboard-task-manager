@@ -882,14 +882,14 @@ async function main() {
           issueKey: `FIG-${figCounter}`,
           title,
           description: `Figma design deliverable for ${plan.portalName} (${plan.repoName}). Created per Safar UI & Design System specifications.`,
-          status: TaskStatus.DONE,
+          status: TaskStatus.IN_REVIEW,
           priority: prioritiesCycle[(idx + dayIdx) % prioritiesCycle.length],
           storyPoints: slot === 0 ? 3 : 2,
           labels: ["figma", "ui-ux", plan.key],
           position: position++,
           createdAt: atDayOffset(offset, 9, slot * 10),
           dueDate: atDayOffset(offset, 23, 59),
-          completedAt: atDayOffset(offset, 16 + Math.floor(slot / 2), 30),
+          completedAt: null,
           projectId: figProject.id,
           assigneeId: assignee.id,
           createdById: admin.id,
@@ -916,7 +916,7 @@ async function main() {
           description: isCrossCheck
             ? `Peer code & UI cross-check review of ${plan.peerOwnerName}'s ${plan.peerRepoName}. Verified Safar palette (#0F5C53), language switcher (EN|AM|AO), component structure, and build cleanliness.`
             : `Frontend implementation task in ${plan.repoName} (${plan.portalName}). Completed with Safar Design System tokens and mock data flows.`,
-          status: TaskStatus.DONE,
+          status: TaskStatus.TODO,
           priority: isCrossCheck
             ? Priority.HIGH
             : prioritiesCycle[(idx + 1) % prioritiesCycle.length],
@@ -927,7 +927,7 @@ async function main() {
           position: position++,
           createdAt: atDayOffset(offset, 9, slot * 15),
           dueDate: atDayOffset(offset, 23, 59),
-          completedAt: atDayOffset(offset, 17 + Math.floor(slot / 2), 45),
+          completedAt: null,
           projectId: feProject.id,
           assigneeId: assignee.id,
           createdById: admin.id,
@@ -943,13 +943,8 @@ async function main() {
         const title = plan.apiTasks[idx];
         apiCounter += 1;
 
-        // None of the API tasks are DONE!
-        const status: TaskStatus =
-          dayIdx === 0 && slot === 0
-            ? TaskStatus.IN_PROGRESS
-            : dayIdx <= 3
-            ? TaskStatus.TODO
-            : TaskStatus.BACKLOG;
+        // All API tasks start as TODO (no DONE, no IN_PROGRESS, no IN_REVIEW)
+        const status: TaskStatus = TaskStatus.TODO;
 
         taskRows.push({
           issueKey: `API-${apiCounter}`,
@@ -1067,7 +1062,7 @@ async function main() {
   });
 
   console.log(
-    `Seed completed! Created 7 users, 3 projects, ${taskRows.length} tasks (196 FIG done, 196 FE+CrossCheck done, 196 API pending), and 6 sprint ratings.`
+    `Seed completed! Created 7 users, 3 projects, ${taskRows.length} tasks (196 FIG IN_REVIEW, 196 FE+CrossCheck TODO, 196 API TODO).`
   );
 }
 
