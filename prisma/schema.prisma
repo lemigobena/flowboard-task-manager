@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+enum TaskStatus {
+  BACKLOG
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+}
+
+enum Priority {
+  URGENT
+  HIGH
+  MEDIUM
+  LOW
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  role         Role          @default(MEMBER)
+  jobTitle     String        @default("Team Member")
+  avatarColor  String        @default("#2563eb")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  assignedTasks Task[]       @relation("TaskAssignee")
+  createdTasks  Task[]       @relation("TaskCreator")
+  projects      Project[]    @relation("ProjectCreator")
+  comments      Comment[]
+  activities    ActivityLog[]
+  ratingsReceived UserRating[] @relation("RatedUser")
+  ratingsGiven    UserRating[] @relation("RatingAdmin")
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  description String?
+  color       String   @default("#2563eb")
+  createdById String
+  createdBy   User     @relation("ProjectCreator", fields: [createdById], references: [id])
+  tasks       Task[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Task {
+  id          String        @id @default(cuid())
+  issueKey    String        @unique
+  title       String
+  description String
+  status      TaskStatus    @default(TODO)
+  priority    Priority      @default(MEDIUM)
+  storyPoints Int           @default(3)
+  labels      String[]      @default([])
+  position    Int           @default(0)
+  dueDate     DateTime?
+  completedAt DateTime?
+  projectId   String
+  project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assigneeId  String
+  assignee    User          @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  createdById String
+  createdBy   User          @relation("TaskCreator", fields: [createdById], references: [id])
+  subtasks    Subtask[]
+  comments    Comment[]
+  activities  ActivityLog[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([assigneeId])
+  @@index([projectId])
+  @@index([status])
+}
+
+model Subtask {
+  id        String   @id @default(cuid())
+  title     String
+  completed Boolean  @default(false)
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  body      String
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  action    String
+  details   String
+  taskId    String?
+  task      Task?    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  actorId   String
+  actor     User     @relation(fields: [actorId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model UserRating {
+  id                 String   @id @default(cuid())
+  userId             String
+  user               User     @relation("RatedUser", fields: [userId], references: [id], onDelete: Cascade)
+  ratedById          String
+  ratedBy            User     @relation("RatingAdmin", fields: [ratedById], references: [id])
+  score              Int
+  qualityScore       Int
+  timelinessScore    Int
+  communicationScore Int
+  period             String
+  feedback           String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([userId])
+}
